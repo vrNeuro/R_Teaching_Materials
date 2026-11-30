@@ -906,7 +906,9 @@ follow_artists
 <p>Now a scree plot with a dashed line at 1, and the parallel analysis. We ask <code>fa.parallel()</code> for <strong>components</strong> (<code>fa = "pc"</code>) because we are doing a PCA. The line for the random data is the <em>average</em> eigenvalue from the simulated datasets.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)   <span class="co"># the simulated data are random - this makes the results reproducible</span></span>
-<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>pa <span class="ot">&lt;-</span> <span class="fu">fa.parallel</span>(x, <span class="at">fa =</span> <span class="st">"pc"</span>, <span class="at">n.iter =</span> <span class="dv">100</span>, <span class="at">plot =</span> <span class="cn">FALSE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a><span class="fu">options</span>(<span class="st">"mc.cores"</span><span class="ot">=</span><span class="dv">1</span>) <span class="co">#forces single core operation for server</span></span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a>pa <span class="ot">&lt;-</span> <span class="fu">fa.parallel</span>(x, <span class="at">fa =</span> <span class="st">"pc"</span>, <span class="at">n.iter =</span> <span class="dv">100</span>, <span class="at">plot =</span> <span class="cn">FALSE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Parallel analysis suggests that the number of factors =  NA  and the number of components =  4 </code></pre>
 </div>

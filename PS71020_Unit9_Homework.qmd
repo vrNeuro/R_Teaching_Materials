@@ -306,6 +306,8 @@ Now a scree plot with a dashed line at 1, and the parallel analysis. We ask `fa.
 #| fig-cap: "Scree plot with parallel analysis. The dashed grey line marks an eigenvalue of 1."
 
 set.seed(2026)   # the simulated data are random - this makes the results reproducible
+options("mc.cores"=1) #forces single core operation for server
+
 pa <- fa.parallel(x, fa = "pc", n.iter = 100, plot = FALSE)
 pa$ncomp         # number of components suggested by the parallel analysis
 
