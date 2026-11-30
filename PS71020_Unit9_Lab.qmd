@@ -408,12 +408,12 @@ We are now going to run a principal axis factoring analysis and use some differe
 
 `fa.parallel()` does the parallel analysis. We ask for `fm = "pa"` (principal axis factoring) and `fa = "fa"` (factors, rather than components). `plot = FALSE` stops it drawing its own plot, because we will draw our own below.
 
-
+NOTE: because running this on the server can take a long time, I have set the number of iterations or simulated data sets to be 1, normally you would use 100 or more. If you are working on your own computer please try and increase from `n.iter = 1` to `n.iter = 100` but don't do this on the server, otherwise it will hang. If this happens you can press the Red Stop sign which interrupts R.
 ```{r}
 
 set.seed(2024)   # the simulated data are random - this keeps the results reproducible across students and this work sheet. You wouldn't normally include this
 
-pa <- fa.parallel(bem_items, fm = "pa", fa = "fa", n.iter = 100, plot = FALSE)
+pa <- fa.parallel(bem_items, fm = "pa", fa = "fa", n.iter = 1, plot = FALSE)
 
 pa$nfact          # number of factors suggested by the parallel analysis
 ```
