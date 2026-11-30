@@ -410,7 +410,7 @@ We are now going to run a principal axis factoring analysis and use some differe
 
 NOTE: because running this on the server can take a long time, I have set the number of iterations or simulated data sets to be 1, normally you would use 100 or more. If you are working on your own computer please try and increase from `n.iter = 1` to `n.iter = 100` but don't do this on the server, otherwise it will hang. If this happens you can press the Red Stop sign which interrupts R.
 ```{r}
-
+options("mc.cores"=1) #forces single core operation for server
 set.seed(2024)   # the simulated data are random - this keeps the results reproducible across students and this work sheet. You wouldn't normally include this
 
 pa <- fa.parallel(bem_items, fm = "pa", fa = "fa", n.iter = 1, plot = FALSE)
