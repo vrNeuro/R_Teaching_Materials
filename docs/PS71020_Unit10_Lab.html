@@ -1,0 +1,1623 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>PS71020_Unit10_Lab – PG Stats Intro</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-172ba59bd5e0b52282274ba0c0cc16fc.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="worksheet.css">
+<link rel="stylesheet" href="answer-gate.css">
+</head>
+
+<body class="nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="./index.html">
+    <span class="navbar-title">PG Stats Intro</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="./index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./Pre_sessional_0.html"> 
+<span class="menu-text">Unit 0</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul class="collapse">
+  <li><a href="#create-a-new-project" id="toc-create-a-new-project" class="nav-link active" data-scroll-target="#create-a-new-project">CREATE A NEW PROJECT</a></li>
+  <li><a href="#section-a.-power-in-the-t-test-revision-of-theory" id="toc-section-a.-power-in-the-t-test-revision-of-theory" class="nav-link" data-scroll-target="#section-a.-power-in-the-t-test-revision-of-theory">SECTION A. POWER IN THE t-TEST (REVISION OF THEORY)</a></li>
+  <li><a href="#section-b.-calculations-using-an-example-study-estimating-the-required-sample-size" id="toc-section-b.-calculations-using-an-example-study-estimating-the-required-sample-size" class="nav-link" data-scroll-target="#section-b.-calculations-using-an-example-study-estimating-the-required-sample-size">SECTION B. CALCULATIONS USING AN EXAMPLE STUDY: ESTIMATING THE REQUIRED SAMPLE SIZE</a></li>
+  <li><a href="#section-c.-calculations-using-our-sample-study-estimating-power-from-sample-size" id="toc-section-c.-calculations-using-our-sample-study-estimating-power-from-sample-size" class="nav-link" data-scroll-target="#section-c.-calculations-using-our-sample-study-estimating-power-from-sample-size">SECTION C. CALCULATIONS USING OUR SAMPLE STUDY: ESTIMATING POWER FROM SAMPLE SIZE</a></li>
+  <li><a href="#section-d.-sensitivity-analysis-graphs-and-simulations" id="toc-section-d.-sensitivity-analysis-graphs-and-simulations" class="nav-link" data-scroll-target="#section-d.-sensitivity-analysis-graphs-and-simulations">SECTION D. SENSITIVITY ANALYSIS, GRAPHS AND SIMULATIONS</a></li>
+  <li><a href="#section-e.-changing-the-parameters-of-a-t-test" id="toc-section-e.-changing-the-parameters-of-a-t-test" class="nav-link" data-scroll-target="#section-e.-changing-the-parameters-of-a-t-test">SECTION E. CHANGING THE PARAMETERS OF A t-TEST</a></li>
+  <li><a href="#section-f.-more-practice-in-r-correlations" id="toc-section-f.-more-practice-in-r-correlations" class="nav-link" data-scroll-target="#section-f.-more-practice-in-r-correlations">SECTION F. MORE PRACTICE IN R (CORRELATIONS)</a></li>
+  <li><a href="#section-g.-r-or-gpower" id="toc-section-g.-r-or-gpower" class="nav-link" data-scroll-target="#section-g.-r-or-gpower">SECTION G. R OR GPOWER</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">PS71020_Unit10_Lab</h1>
+<p class="subtitle lead">Statistical Power</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="learning-outcomes" class="level3">
+<h3 class="anchored" data-anchor-id="learning-outcomes">Learning Outcomes:</h3>
+<p>1 - Understand theories of statistical power and sampling distributions.<br>
+</p>
+<p>2 - Calculate effect size from previous data.<br>
+</p>
+<p>3 - Use R (the <strong>pwr</strong> package) &amp; GPower to calculate participant numbers for a study.<br>
+</p>
+<p>4 - Use R &amp; GPower to run a sensitivity analysis, plot power and use R to simulate studies.<br>
+</p>
+<p>5 - Understand the effects of changing the parameters of a test.<br>
+</p>
+</section>
+<section id="materials-used" class="level3">
+<h3 class="anchored" data-anchor-id="materials-used">Materials Used:</h3>
+<p>We will use the packages <strong>pwr</strong> and <strong>ggplot2</strong>. These are already installed on the RStudio Server but if you are working on your own laptop you may need to install them.</p>
+<p>The Campbell et al.&nbsp;and Cohen (1992) papers are on the VLE.</p>
+<p>In Section E we also use a short function, <code>power_diagram()</code>, which draws power diagrams; its code is given in the worksheet (and is also on the VLE as <code>power_diagram.R</code>).</p>
+<p>We will also use a free piece of software called GPower, you can find and download it here <a href="https://www.psychologie.hhu.de/arbeitsgruppen/allgemeine-psychologie-und-arbeitspsychologie/gpower">GPower Web Page</a>.</p>
+<p>If you are using the lab computer please download the windows zip file from the website, unzip it and run the application from in there. The GPower installation on the lab PCs is not working correctly at the moment.</p>
+<div class="callout callout-style-simple callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Some general notes about the weekly labs
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>You should go through the worksheet during the lab and try to complete as much of it during the lab as you can. You can work on the sheet individually or in small groups during the lab. Try to answer the lab worksheet questions in your own words however. If you are unable to finish the worksheet during the class, try to finish it outside class time. Try to attempt the answer before using the ‘Show Answer’ button.</p>
+<p>As you go through the sheet, copy the relevant lines of code to your own analysis script.</p>
+<p>A complete model answers script will be available on the VLE page from Fridays after the labs so you can check your own answers.</p>
+<p>If you have any queries during the class, please feel free to ask your lab tutors. If your question relates specifically to the lecture content or the homework sheets, please contact Peter Holland by email or use the forum on the VLE page.</p>
+</div>
+</div>
+</section>
+<section id="create-a-new-project" class="level2">
+<h2 class="anchored" data-anchor-id="create-a-new-project">CREATE A NEW PROJECT</h2>
+<p>Just as we did in previous weeks we are going to start by creating a new project for this week’s lab. There is no data to load this week, so you do not need to create a data file in your project. Do still create a new script so you can copy the lines of code needed to run these analyses yourself.</p>
+</section>
+<section id="section-a.-power-in-the-t-test-revision-of-theory" class="level2">
+<h2 class="anchored" data-anchor-id="section-a.-power-in-the-t-test-revision-of-theory">SECTION A. POWER IN THE t-TEST (REVISION OF THEORY)</h2>
+<p>The diagram below is often used to illustrate power for a <em>t</em>-test (shown as being two tailed).</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/power_diagram_t_test.png" class="img-fluid figure-img" style="width:75.0%"></p>
+<figcaption>The distribution of sample means under the null hypothesis (left, red) and under the alternative hypothesis (right, blue). Letters A–H mark the areas and values referred to in Q1.</figcaption>
+</figure>
+</div>
+<p><strong>Q1. State which labels represent the following.</strong></p>
+<p><em>Under the null hypothesis (H<sub>0</sub>)</em></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 75%">
+<col style="width: 25%">
+</colgroup>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Mean of the sampling distribution (of means) under the null hypothesis (i.e.&nbsp;<span class="math inline">\(\mu_0\)</span>)</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Area(s) under the null hypothesis where the null hypothesis would be rejected</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Area(s) representing the Type I error rate</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Critical value of the mean, above which the null hypothesis will be rejected</td>
+<td style="text-align: left;"></td>
+</tr>
+</tbody>
+</table>
+<p><em>Under the alternative hypothesis (H<sub>1</sub>; and supposing the H<sub>1</sub> mean is greater than the H<sub>0</sub> mean)</em></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 75%">
+<col style="width: 25%">
+</colgroup>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Critical value of the mean, above which the null hypothesis will be rejected</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Distribution of sample means under the alternative hypothesis</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Mean of the sampling distribution (of means) under the alternative hypothesis (i.e.&nbsp;<span class="math inline">\(\mu_1\)</span>)</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Power</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Type II error rate</td>
+<td style="text-align: left;"></td>
+</tr>
+</tbody>
+</table>
+<div class="answer-box">
+<p><input type="text" class="answer-input" placeholder="Type your answer here..."> <button class="reveal-btn" disabled="">Show answer</button></p>
+<div class="answer">
+<p><em>Under the null hypothesis (H<sub>0</sub>)</em></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 75%">
+<col style="width: 25%">
+</colgroup>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Mean of the sampling distribution (of means) under the null hypothesis (i.e.&nbsp;<span class="math inline">\(\mu_0\)</span>)</td>
+<td style="text-align: left;"><strong>B</strong></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Area(s) under the null hypothesis where the null hypothesis would be rejected</td>
+<td style="text-align: left;"><strong>Areas A and D</strong></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Area(s) representing the Type I error rate</td>
+<td style="text-align: left;"><strong>The same, areas A and D</strong></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Critical value of the mean, above which the null hypothesis will be rejected</td>
+<td style="text-align: left;"><strong>C</strong></td>
+</tr>
+</tbody>
+</table>
+<p><em>Under the alternative hypothesis (H<sub>1</sub>)</em></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 75%">
+<col style="width: 25%">
+</colgroup>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Critical value of the mean, above which the null hypothesis will be rejected</td>
+<td style="text-align: left;"><strong>It is still C!</strong> This is where the null hypothesis informs the alternative hypothesis.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Distribution of sample means under the alternative hypothesis</td>
+<td style="text-align: left;"><strong>F</strong></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Mean of the sampling distribution (of means) under the alternative hypothesis (i.e.&nbsp;<span class="math inline">\(\mu_1\)</span>)</td>
+<td style="text-align: left;"><strong>E</strong></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Power</td>
+<td style="text-align: left;"><strong>Area G</strong>; all of distribution F to the right of the critical value</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Type II error rate</td>
+<td style="text-align: left;"><strong>Area H</strong>; all of distribution F to the left of the critical value</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>Note – if the whole idea of sampling distributions is unclear to you, refer back to the Refresher materials or another suitable resource.</p>
+<p><strong>Q2. One convention for acceptable power is 80%. With 80% power, what is the type II error rate?</strong></p>
+<div class="answer-box">
+<p><input type="text" class="answer-input" placeholder="Type your answer here..."> <button class="reveal-btn" disabled="">Show answer</button></p>
+<div class="answer">
+<p>20%. (A 20% chance of not detecting the effect, when it exists as hypothesised.)</p>
+<p>If the alternative hypothesis is true, there are only two possibilities. Either we detect the effect, or we fail to detect it. The probability of detecting it is defined as power, so the chance of not detecting it (the type II error rate) must be 100% minus power.</p>
+</div>
+</div>
+<p><strong>Q3. The standard deviation of the sampling distributions above has a special name. What is it, and how can it be calculated?</strong></p>
+<div class="answer-box">
+<p><input type="text" class="answer-input" placeholder="Type your answer here..."> <button class="reveal-btn" disabled="">Show answer</button></p>
+<div class="answer">
+<p>It is called the Standard Error of the Mean (usually simply abbreviated to Standard Error [<em>SE</em>]). It can be calculated so simply that it can be confusing – it is the standard deviation of the original variable, divided by the square root of the sample size.</p>
+<p>Or as a formula:</p>
+<p><span class="math display">\[SE = \frac{SD}{\sqrt{N}}\]</span></p>
+<p><em>Where</em></p>
+<ul>
+<li><em>SE</em> = standard error of the mean</li>
+<li><em>SD</em> = standard deviation of the original variable</li>
+<li><em>N</em> = sample size</li>
+</ul>
+</div>
+</div>
+<p><strong>Q4. For a <em>t</em>-test, we commonly use an effect size called Cohen’s <em>d</em>. How is it calculated?</strong></p>
+<div class="answer-box">
+<p><input type="text" class="answer-input" placeholder="Type your answer here..."> <button class="reveal-btn" disabled="">Show answer</button></p>
+<div class="answer">
+<p>The difference in means, divided by the standard deviation (of the original variable). [For power calculations we usually have an assumed standard deviation. For reporting results where we have separate standard deviations for each group we would probably calculate a pooled value combining both.]</p>
+<p>Or as a formula<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a>:</p>
+<p><span class="math display">\[d = \frac{m_{2} - m_{1}}{SD}\]</span></p>
+<p>Where</p>
+<ul>
+<li><em>d</em> = Cohen’s <em>d</em></li>
+<li><em>m</em><sub>1</sub> = mean under <em>H</em><sub>0</sub> (or mean of sample 1)</li>
+<li><em>m</em><sub>2</sub> = mean under <em>H</em><sub>1</sub> (or mean of sample 2)</li>
+<li><em>SD</em> = standard deviation</li>
+</ul>
+</div>
+</div>
+</section>
+<section id="section-b.-calculations-using-an-example-study-estimating-the-required-sample-size" class="level2">
+<h2 class="anchored" data-anchor-id="section-b.-calculations-using-an-example-study-estimating-the-required-sample-size">SECTION B. CALCULATIONS USING AN EXAMPLE STUDY: ESTIMATING THE REQUIRED SAMPLE SIZE</h2>
+<p>Open the pdf of the Campbell et al.&nbsp;paper on the VLE. At the bottom of page 1145, it describes a hypothetical study concerning the difference in blood pressure between people with and without whorls in their fingerprints. Hence, it would have a between-subjects two-group design.</p>
+<p>To estimate the required sample size, we need to specify the smallest effect size we want to be able to detect. In this case, the minimum between-groups difference of interest is 5 mm Hg (this is a measure of blood pressure). The standard deviation of blood pressure (in each group) is presumed to be 17 mm Hg.</p>
+<p><strong>Q5. What is the appropriate effect size here and what is its value?</strong></p>
+<div class="answer-box">
+<p><input type="text" class="answer-input" placeholder="Type your answer here..."> <button class="reveal-btn" disabled="">Show answer</button></p>
+<div class="answer">
+<p>For a two-groups design, the most appropriate effect size is Cohen’s <em>d</em>. As stated above, this is the difference in means divided by the standard deviation, i.e.&nbsp;5/17 = 0.294 or about 0.3.</p>
+<p>(This is “small” by Cohen’s definition; 0.2 = small, 0.5 = medium, 0.8 = large).</p>
+</div>
+</div>
+<p>We will first use the <strong>pwr</strong> package in R to estimate the required sample size. So first we need to load the package:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(pwr)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Warning: package 'pwr' was built under R version 4.6.2</code></pre>
+</div>
+</div>
+<p>The function for a two-group, between-subjects <em>t</em>-test is <code>pwr.t.test()</code>. You give it every piece of information except one, and R calculates the one you leave out. The template below shows all of its arguments (<code>NULL</code> means “work this out for me”). Replace the values you know, and leave <code>NULL</code> for the thing you want to calculate.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">pwr.t.test</span>(<span class="at">n =</span> <span class="cn">NULL</span>,                  <span class="co"># sample size PER GROUP</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>           <span class="at">d =</span> <span class="cn">NULL</span>,                  <span class="co"># Cohen's d</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>           <span class="at">sig.level =</span> <span class="fl">0.05</span>,          <span class="co"># alpha</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>           <span class="at">power =</span> <span class="cn">NULL</span>,              <span class="co"># power</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>           <span class="at">type =</span> <span class="st">"two.sample"</span>,       <span class="co"># or "one.sample" or "paired"</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>           <span class="at">alternative =</span> <span class="st">"two.sided"</span>) <span class="co"># or "greater" or "less"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><strong>Q6. What values go into the arguments of <code>pwr.t.test()</code> to estimate the required sample size for the blood pressure study?</strong></p>
+<div class="answer-box">
+<p><input type="text" class="answer-input" placeholder="Type your answer here..."> <button class="reveal-btn" disabled="">Show answer</button></p>
+<div class="answer">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 37%">
+<col style="width: 13%">
+<col style="width: 49%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">What R needs to know</th>
+<th style="text-align: left;">Argument</th>
+<th style="text-align: left;">Value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Effect size (Cohen’s <em>d</em>)</td>
+<td style="text-align: left;"><code>d</code></td>
+<td style="text-align: left;">0.294 (= 5/17); see Q8 for what happens if we round it to 0.3</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Significance level (alpha)</td>
+<td style="text-align: left;"><code>sig.level</code></td>
+<td style="text-align: left;">0.05</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Power</td>
+<td style="text-align: left;"><code>power</code></td>
+<td style="text-align: left;">0.8</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Type of test (two independent groups)</td>
+<td style="text-align: left;"><code>type</code></td>
+<td style="text-align: left;"><code>"two.sample"</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">One- or two-tailed</td>
+<td style="text-align: left;"><code>alternative</code></td>
+<td style="text-align: left;"><code>"two.sided"</code> (two tails)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Sample size</td>
+<td style="text-align: left;"><code>n</code></td>
+<td style="text-align: left;">Left out (or <code>NULL</code>): this is what R calculates. It is the number <strong>per group</strong>.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Allocation ratio</td>
+<td style="text-align: left;">(none)</td>
+<td style="text-align: left;"><code>pwr.t.test()</code> assumes equal group sizes (ratio 1); we will see how to change this in Q9</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p><strong>Q7. Run the function. What sample size does R give, per group and in total? Do this twice: once with the exact effect size (5/17) and once with the rounded value <em>d</em> = 0.3. (Note that <code>pwr.t.test()</code> reports the sample size <em>per group</em>.)</strong></p>
+<div class="answer-box">
+<p><input type="text" class="answer-input" placeholder="Type your answer here..."> <button class="reveal-btn" disabled="">Show answer</button></p>
+<div class="answer">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(pwr)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Smallest effect of interest: a 5 mm Hg difference, SD = 17 mm Hg</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="dv">5</span> <span class="sc">/</span> <span class="dv">17</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>d</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.2941176</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>res <span class="ot">&lt;-</span> <span class="fu">pwr.t.test</span>(<span class="at">d =</span> d,                    <span class="co"># Cohen's d</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>                  <span class="at">sig.level =</span> <span class="fl">0.05</span>,         <span class="co"># alpha</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>                  <span class="at">power =</span> <span class="fl">0.80</span>,             <span class="co"># target power</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>                  <span class="at">type =</span> <span class="st">"two.sample"</span>,      <span class="co"># two independent groups</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>                  <span class="at">alternative =</span> <span class="st">"two.sided"</span>)<span class="co"># two-tailed test</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>res</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+     Two-sample t test power calculation 
+
+              n = 182.431
+              d = 0.2941176
+      sig.level = 0.05
+          power = 0.8
+    alternative = two.sided
+
+NOTE: n is number in *each* group</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ceiling</span>(res<span class="sc">$</span>n)   <span class="co"># always round UP to a whole number of participants per group</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 183</code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># The same calculation with the rounded effect size d = 0.3</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>res_rounded <span class="ot">&lt;-</span> <span class="fu">pwr.t.test</span>(<span class="at">d =</span> <span class="fl">0.3</span>, <span class="at">sig.level =</span> <span class="fl">0.05</span>, <span class="at">power =</span> <span class="fl">0.80</span>,</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>                          <span class="at">type =</span> <span class="st">"two.sample"</span>, <span class="at">alternative =</span> <span class="st">"two.sided"</span>)</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="fu">ceiling</span>(res_rounded<span class="sc">$</span>n)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 176</code></pre>
+</div>
+</div>
+<p>R gives <em>n</em> = 182.4 per group for <em>d</em> = 0.294. We always round <strong>up</strong> to a whole participant, so 183 per group and a total of 366. (If you gave the effect size as 0.3, <em>n</em> = 175.4, so 176 in each group and a total of 352.)</p>
+</div>
+</div>
+<p><strong>Q8. We now have two different estimates of the required group size (183 per group with <em>d</em> = 0.294, and 176 per group with <em>d</em> = 0.3). Why, and does it matter?</strong></p>
+<div class="answer-box">
+<p><input type="text" class="answer-input" placeholder="Type your answer here..."> <button class="reveal-btn" disabled="">Show answer</button></p>
+<div class="answer">
+<p>They are different because in one case we used an effect size of 0.3 and in the second case 0.294.</p>
+<p>Both our estimates were derived from approximate figures: 0.3 in the first case, and 5 and 17 in the second. So, neither is going to give us a number which is accurate to the nearest person.</p>
+<p>The difference isn’t very important because these estimates are very similar. Importantly, both suggest that small group sizes would be inadequate for this study – or for any study using two groups and with a similar effect size.</p>
+<p>As Howell puts it, you should either be looking for large effects, or have large samples! (At least, for between-subjects effects.)</p>
+</div>
+</div>
+<p>We can also use the software GPower to calculate effect sizes for relative simple designs like this:</p>
+<p>Open G*Power. The test family is t tests, the Statistical Test is Means: Difference between two independent means (two groups), and the type of power analysis is A Priori.</p>
+<p>When you have entered the parameters, hit the Calculate button (or Enter on your keyboard):</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/GPower_indepTtest.png" class="img-fluid figure-img" style="width:75.0%"></p>
+<figcaption>A screenshot of GPower configured for a priori sample size estimation for an independent samples t-test</figcaption>
+</figure>
+</div>
+<p>Actually, in the general population there are about twice as many people with whorls in their fingerprints as there are with no whorls. So if we recruit subjects at random, we would expect twice as many in one group as in the other. This ratio (2 in this case) is known as the <strong>allocation ratio</strong>.</p>
+<p><strong>Q9. Run the code below to find the total sample size needed if group 2 is twice as large as group 1 (an allocation ratio of 2), still using <em>d</em> = 0.294, 80% power and alpha = .05. (<code>pwr.t.test()</code> only handles equal groups, so we use <code>pwr.t2n.test()</code>, which takes the two group sizes separately, and try many values of <code>n1</code>.) What is the result, and how does it compare with Q7?</strong></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co"># pwr.t.test() assumes equal group sizes; pwr.t2n.test() takes n1 and n2.</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Group 2 is twice as big as group 1 (n2 = 2 * n1), so we try many values of</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="co"># n1 and keep the smallest one that reaches 80% power.</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>n1 <span class="ot">&lt;-</span> <span class="dv">2</span><span class="sc">:</span><span class="dv">500</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>power_ratio2 <span class="ot">&lt;-</span> <span class="fu">pwr.t2n.test</span>(<span class="at">n1 =</span> n1, <span class="at">n2 =</span> <span class="dv">2</span> <span class="sc">*</span> n1, <span class="at">d =</span> d,</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>                             <span class="at">sig.level =</span> <span class="fl">0.05</span>)<span class="sc">$</span>power</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>n1_needed <span class="ot">&lt;-</span> <span class="fu">min</span>(n1[power_ratio2 <span class="sc">&gt;=</span> <span class="fl">0.80</span>])</span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">n1 =</span> n1_needed, <span class="at">n2 =</span> <span class="dv">2</span> <span class="sc">*</span> n1_needed, <span class="at">total =</span> <span class="dv">3</span> <span class="sc">*</span> n1_needed)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   n1    n2 total 
+  137   274   411 </code></pre>
+</div>
+</div>
+<div class="answer-box">
+<p><input type="text" class="answer-input" placeholder="Type your answer here..."> <button class="reveal-btn" disabled="">Show answer</button></p>
+<div class="answer">
+<p>We now need 137 participants in group 1 and 274 in group 2, a total of 411, instead of 366 with equal group sizes. Unequal sample sizes increase the total number of participants needed (not drastically at a ratio of 2:1, but worsening as the disparity increases), so it is useful to get equal sample sizes if possible.</p>
+</div>
+</div>
+<p>In Gpower, change the value in the Allocation Ratio box from 1 to 2 and recalculate the sample size. Does this agree with the numbers that <strong>R</strong> suggested.</p>
+<div class="answer-box">
+<p><input type="text" class="answer-input" placeholder="Type your answer here..."> <button class="reveal-btn" disabled="">Show answer</button></p>
+<div class="answer">
+<p>GPower, suggests groups of 137 and 275 so close but not exactly the same. Without digging into exactly how this is calculated it is hard to understand why there is a difference but if we run both methods with a effect size of 0.3 they agree that we need: 132 + 264 = 396</p>
+</div>
+</div>
+</section>
+<section id="section-c.-calculations-using-our-sample-study-estimating-power-from-sample-size" class="level2">
+<h2 class="anchored" data-anchor-id="section-c.-calculations-using-our-sample-study-estimating-power-from-sample-size">SECTION C. CALCULATIONS USING OUR SAMPLE STUDY: ESTIMATING POWER FROM SAMPLE SIZE</h2>
+<p>Suppose we were only able to recruit 75 participants per group for the blood pressure study. Let us estimate what power we would have.</p>
+<p><strong>Q10. Using the same function, calculate the power with 75 participants per group and an effect size (Cohen’s <em>d</em>) of 0.294 (leave alpha at .05 and use a two-tailed test). Which argument do you now leave out? Is the resulting power satisfactory?</strong></p>
+<div class="answer-box">
+<p><input type="text" class="answer-input" placeholder="Type your answer here..."> <button class="reveal-btn" disabled="">Show answer</button></p>
+<div class="answer">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Leave out 'power' (the thing we now want to know) and supply n instead</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="fu">pwr.t.test</span>(<span class="at">n =</span> <span class="dv">75</span>, <span class="at">d =</span> d, <span class="at">sig.level =</span> <span class="fl">0.05</span>,</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>           <span class="at">type =</span> <span class="st">"two.sample"</span>, <span class="at">alternative =</span> <span class="st">"two.sided"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+     Two-sample t test power calculation 
+
+              n = 75
+              d = 0.2941176
+      sig.level = 0.05
+          power = 0.4323741
+    alternative = two.sided
+
+NOTE: n is number in *each* group</code></pre>
+</div>
+</div>
+<p>We now leave out <code>power</code> (R calculates whichever of <code>n</code>, <code>d</code>, <code>sig.level</code> and <code>power</code> is missing) and give <code>n = 75</code>. The power is 0.43, i.e.&nbsp;about 43%. This is far from satisfactory – less than a 50% chance of detecting the effect that we hypothesise exists.</p>
+</div>
+</div>
+<p>We can also perform this form of power analysis in GPower. Switch the type of analysis to Post Hoc. (Leave alpha at .05 and tails at 2).</p>
+<p><strong>According to GPower, what is the power with a sample size of 75 per group and an effect size (Cohen’s d) of 0.294?</strong></p>
+<div class="answer-box">
+<p><input type="text" class="answer-input" placeholder="Type your answer here..."> <button class="reveal-btn" disabled="">Show answer</button></p>
+<div class="answer">
+<p>43.2% so this agrees with <strong>R</strong>.</p>
+</div>
+</div>
+<p><strong>Some researchers calculate power <em>after</em> a study, using the effect size they observed in their own sample (“observed” or “post hoc” power). Suppose a colleague runs the blood pressure study with 75 per group, gets <em>p</em> = .30, and writes: “Observed power was only 18%, which explains the non-significant result.” Why don’t we like observed power? And how is the calculation you did in the previous section different?</strong></p>
+<div class="answer-box">
+<p><input type="text" class="answer-input" placeholder="Type your answer here..."> <button class="reveal-btn" disabled="">Show answer</button></p>
+<div class="answer">
+<p><em>Observed</em> (or post hoc) power is calculated after a study, using the effect size observed in the sample. It is the chance of getting a significant result if we were to exactly replicate the study, including the sample sizes, <em>and</em> the effect size in the population were exactly the same as the observed effect size.</p>
+<p>We don’t like it for two reasons. First, observed power is just another way of expressing the <em>p</em>-value: the larger the <em>p</em>-value, the lower the observed power, and a result with exactly <em>p</em> = .05 always has observed power of about 50% (see the table below). So it adds no new information, and it cannot “explain” a non-significant result; it just restates it. Second, the effect size observed in a sample is an imprecise estimate of the population effect size, so power calculated from it is unreliable. (It is also liable to be resorted to by people who got non-significant results, in the hope that readers will see it as some kind of excuse!)</p>
+<p>In the previous section the effect size was not taken from the data. It was the smallest effect we would care to detect (5 mm Hg), chosen in advance, so the calculation tells us whether the <em>design</em> is capable of detecting a meaningful effect. The sensitivity analysis in the next section is a better way of asking the same question once a study is finished.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co"># "Observed power" is just a re-expression of the p-value. For 75 per group,</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="co"># here is the Cohen's d that would give each p-value, and the power</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="co"># calculated from that observed d.</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>d_from_p <span class="ot">&lt;-</span> <span class="cf">function</span>(p, n_per_group) {</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">qt</span>(<span class="dv">1</span> <span class="sc">-</span> p <span class="sc">/</span> <span class="dv">2</span>, <span class="at">df =</span> <span class="dv">2</span> <span class="sc">*</span> n_per_group <span class="sc">-</span> <span class="dv">2</span>) <span class="sc">*</span> <span class="fu">sqrt</span>(<span class="dv">2</span> <span class="sc">/</span> n_per_group)</span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>p_values <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">0.01</span>, <span class="fl">0.05</span>, <span class="fl">0.30</span>, <span class="fl">0.70</span>)</span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>obs_d <span class="ot">&lt;-</span> <span class="fu">d_from_p</span>(p_values, <span class="at">n_per_group =</span> <span class="dv">75</span>)</span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>obs_power <span class="ot">&lt;-</span> <span class="fu">pwr.t.test</span>(<span class="at">n =</span> <span class="dv">75</span>, <span class="at">d =</span> obs_d, <span class="at">sig.level =</span> <span class="fl">0.05</span>,</span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a>                        <span class="at">type =</span> <span class="st">"two.sample"</span>)<span class="sc">$</span>power</span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a><span class="fu">data.frame</span>(<span class="at">p =</span> p_values, <span class="at">observed_d =</span> <span class="fu">round</span>(obs_d, <span class="dv">3</span>),</span>
+<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a>           <span class="at">observed_power =</span> <span class="fu">round</span>(obs_power, <span class="dv">3</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>     p observed_d observed_power
+1 0.01      0.426          0.736
+2 0.05      0.323          0.501
+3 0.30      0.170          0.178
+4 0.70      0.063          0.067</code></pre>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="section-d.-sensitivity-analysis-graphs-and-simulations" class="level2">
+<h2 class="anchored" data-anchor-id="section-d.-sensitivity-analysis-graphs-and-simulations">SECTION D. SENSITIVITY ANALYSIS, GRAPHS AND SIMULATIONS</h2>
+<p><strong>Q12. Now leave out <code>d</code> instead (a sensitivity analysis). What is the smallest effect size (Cohen’s <em>d</em>) that can be detected with 80% power using a sample size of 75 per group?</strong></p>
+<div class="answer-box">
+<p><input type="text" class="answer-input" placeholder="Type your answer here..."> <button class="reveal-btn" disabled="">Show answer</button></p>
+<div class="answer">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Sensitivity analysis: leave out d and R gives the smallest d we could detect</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="fu">pwr.t.test</span>(<span class="at">n =</span> <span class="dv">75</span>, <span class="at">power =</span> <span class="fl">0.80</span>, <span class="at">sig.level =</span> <span class="fl">0.05</span>,</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>           <span class="at">type =</span> <span class="st">"two.sample"</span>, <span class="at">alternative =</span> <span class="st">"two.sided"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+     Two-sample t test power calculation 
+
+              n = 75
+              d = 0.4604972
+      sig.level = 0.05
+          power = 0.8
+    alternative = two.sided
+
+NOTE: n is number in *each* group</code></pre>
+</div>
+</div>
+<p><em>d</em> = 0.46.</p>
+<p>So with groups of 75 in an independent-samples <em>t</em>-test, you can barely detect a medium effect size (<em>d</em> = 0.5) at 80% power.</p>
+</div>
+</div>
+<p>We can also perform this analysis in GPower by switching the <em>Type of Analysis</em> to <em>Sensitivity Analysis</em>. If you perform this you will see that GPower produces the same result as <strong>R</strong> does.</p>
+<p>To see how power changes with sample size, we can calculate the power for a range of sample sizes and plot the results. Run the code below. It plots power against <em>total</em> sample size, from 50 to 500 in steps of 50, for <em>d</em> = 0.294 and alpha = .05 (it needs the <strong>ggplot2</strong> package).</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Power for TOTAL sample sizes 50 to 500 (pwr wants n PER GROUP: divide by 2)</span></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>curve <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">total_n =</span> <span class="fu">seq</span>(<span class="dv">50</span>, <span class="dv">500</span>, <span class="at">by =</span> <span class="dv">50</span>))</span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>curve<span class="sc">$</span>power <span class="ot">&lt;-</span> <span class="fu">pwr.t.test</span>(<span class="at">n =</span> curve<span class="sc">$</span>total_n <span class="sc">/</span> <span class="dv">2</span>, <span class="at">d =</span> d, <span class="at">sig.level =</span> <span class="fl">0.05</span>,</span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>                          <span class="at">type =</span> <span class="st">"two.sample"</span>)<span class="sc">$</span>power</span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>curve</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   total_n     power
+1       50 0.1748455
+2      100 0.3075270
+3      150 0.4323741
+4      200 0.5436917
+5      250 0.6391748
+6      300 0.7186931
+7      350 0.7833799
+8      400 0.8349991
+9      450 0.8755307
+10     500 0.9069199</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(curve, <span class="fu">aes</span>(<span class="at">x =</span> total_n, <span class="at">y =</span> power)) <span class="sc">+</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="fl">0.80</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">colour =</span> <span class="st">"grey50"</span>) <span class="sc">+</span></span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">colour =</span> <span class="st">"#0072B2"</span>, <span class="at">linewidth =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">colour =</span> <span class="st">"#0072B2"</span>, <span class="at">size =</span> <span class="fl">2.5</span>) <span class="sc">+</span></span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> <span class="fu">seq</span>(<span class="dv">50</span>, <span class="dv">500</span>, <span class="at">by =</span> <span class="dv">50</span>)) <span class="sc">+</span></span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_continuous</span>(<span class="at">limits =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>)) <span class="sc">+</span></span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Total sample size"</span>, <span class="at">y =</span> <span class="st">"Power"</span>,</span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a>       <span class="at">title =</span> <span class="st">"Power for d = 0.294 (two-group t-test, alpha = .05)"</span>) <span class="sc">+</span></span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">12</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="PS71020_Unit10_Lab_files/figure-html/unnamed-chunk-9-1.png" class="img-fluid figure-img" width="672"></p>
+<figcaption>Power of a two-group t-test for d = 0.294, plotted against total sample size. The dashed line marks 80% power.</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>What do the graph and table show as the power with a sample size of 75 per group?</strong></p>
+<div class="answer-box">
+<p><input type="text" class="answer-input" placeholder="Type your answer here..."> <button class="reveal-btn" disabled="">Show answer</button></p>
+<div class="answer">
+<p>Beware – 75 per group means a total sample size of 150 (the graph’s x-axis is the <em>total</em>, whereas <code>pwr.t.test()</code> uses the number <em>per group</em>). The power is about 0.43, matching the answer we saw previously.</p>
+</div>
+</div>
+<p>In GPower, click on the button at the bottom (X-Y plot for a range of values). In the dialogue box that comes up, enter the following.</p>
+<p>• Plot (on y axis): Power &nbsp;</p>
+<p>• As a function of: Total sample size; from 50 in steps of 50 through to 500 &nbsp;</p>
+<p>• Plot: 1 graph(s); interpolating points &nbsp;</p>
+<p>• With: Effect size d at 0.294 &nbsp;</p>
+<p>• And α err prob [i.e.&nbsp;alpha rate] at 0.05 &nbsp;</p>
+<p>Click on Draw Plot.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/GPower_XYplot.png" class="img-fluid figure-img" style="width:75.0%"></p>
+<figcaption>A screenshot of GPower configured for a priori sample size estimation for an independent samples t-test</figcaption>
+</figure>
+</div>
+<p>We can see that both pieces of software agree.</p>
+<p>A researcher decides to do some simulations of the blood pressure study on a computer. She creates 75 values of blood pressure for imaginary participants with whorls; in other words, the values are drawn at random from a variable with a mean of 144 and a standard deviation of 17. Then she creates 75 values of blood pressure for imaginary participants without whorls; in other words, drawn at random from a variable with a mean of 149 and a standard deviation of 17. (So the difference she uses between the means is 5, exactly the minimum difference the researchers would want to be able to detect, and the standard deviation is 17, just as they assumed.) Then she carries out a two-tailed <em>t</em>-test (with alpha = .05) to see if there is a significant difference between the two groups.</p>
+<p><strong>What is the chance that she will get a significant result?</strong></p>
+<div class="answer-box">
+<p><input type="text" class="answer-input" placeholder="Type your answer here..."> <button class="reveal-btn" disabled="">Show answer</button></p>
+<div class="answer">
+<p>That is exactly what we mean by power. We have just calculated the power for this situation, which is 0.43. So, her chance of getting a significant result is 0.43, i.e.&nbsp;43%.</p>
+</div>
+</div>
+<p>She then repeats exactly the same procedure 100 times, so that she has 100 <em>t</em>-test results.</p>
+<p><strong>Approximately how many significant results will she get? Why?</strong></p>
+<div class="answer-box">
+<p><input type="text" class="answer-input" placeholder="Type your answer here..."> <button class="reveal-btn" disabled="">Show answer</button></p>
+<div class="answer">
+<p>She will get about 43. The chance each time was 0.43 and she did it 100 times. So, the expected number (but obviously not the exact number) of significant results is 0.43 × 100 = 43.</p>
+</div>
+</div>
+<p>Now she repeats the same procedure with total sample sizes ranging from 50 to 500. She plots her results on a graph: total sample size on the x-axis, and the number of significant results on the y-axis.</p>
+<p><strong>Q16. What would her graph look like?</strong></p>
+<div class="answer-box">
+<p><input type="text" class="answer-input" placeholder="Type your answer here..."> <button class="reveal-btn" disabled="">Show answer</button></p>
+<div class="answer">
+<p>It would look rather like the graph you created in R. The important differences are:</p>
+<ul>
+<li>In the same way that she would probably not get exactly 43 significant results with a sample size of 150, all of her results would be likely to be a little way away from the perfect theoretical line.</li>
+<li>The y-axis would be labelled “Number of significant results” and would range from 0–100, not 0–1.</li>
+</ul>
+</div>
+</div>
+<p>Now check your answers by running the simulation yourself. The first chunk simulates the study of 75 people per group once, and then repeats it 100 times. The second repeats the whole procedure for total sample sizes from 50 to 500 and compares the results with the exact curve from Q13 (dashed line). Your numbers will differ from ours, because the data are random.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a><span class="co"># One imaginary study of the blood pressure experiment</span></span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>one_study <span class="ot">&lt;-</span> <span class="cf">function</span>(n_per_group) {</span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>  whorls    <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(n_per_group, <span class="at">mean =</span> <span class="dv">144</span>, <span class="at">sd =</span> <span class="dv">17</span>)  <span class="co"># people with whorls</span></span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>  no_whorls <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(n_per_group, <span class="at">mean =</span> <span class="dv">149</span>, <span class="at">sd =</span> <span class="dv">17</span>)  <span class="co"># people without</span></span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">t.test</span>(whorls, no_whorls, <span class="at">var.equal =</span> <span class="cn">TRUE</span>)<span class="sc">$</span>p.value <span class="sc">&lt;</span> <span class="fl">0.05</span>  <span class="co"># TRUE = significant</span></span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-10"><a href="#cb23-10" aria-hidden="true" tabindex="-1"></a><span class="fu">one_study</span>(<span class="dv">75</span>)                            <span class="co"># a single study: TRUE or FALSE</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] TRUE</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>results <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="dv">100</span>, <span class="fu">one_study</span>(<span class="dv">75</span>)) <span class="co"># repeat the study 100 times</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(results)                             <span class="co"># how many were significant?</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 51</code></pre>
+</div>
+</div>
+<p>In our run, 51 of the 100 studies were significant, compared with the expected 43. Any difference is just chance: with a probability of 0.43 and 100 repeats, the count has a standard deviation of about 5, so anything from roughly 33 to 53 would not be surprising.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>sizes <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="dv">50</span>, <span class="dv">500</span>, <span class="at">by =</span> <span class="dv">50</span>)     <span class="co"># total sample sizes, as in Q13</span></span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>n_sig <span class="ot">&lt;-</span> <span class="fu">sapply</span>(sizes, <span class="cf">function</span>(total) {</span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">sum</span>(<span class="fu">replicate</span>(<span class="dv">100</span>, <span class="fu">one_study</span>(total <span class="sc">/</span> <span class="dv">2</span>)))</span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a>sim_curve <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">total_n =</span> sizes, <span class="at">n_significant =</span> n_sig)</span>
+<span id="cb27-8"><a href="#cb27-8" aria-hidden="true" tabindex="-1"></a>sim_curve</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   total_n n_significant
+1       50            18
+2      100            28
+3      150            48
+4      200            64
+5      250            59
+6      300            69
+7      350            77
+8      400            79
+9      450            90
+10     500            90</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(sim_curve, <span class="fu">aes</span>(<span class="at">x =</span> total_n, <span class="at">y =</span> n_significant)) <span class="sc">+</span></span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">data =</span> curve, <span class="fu">aes</span>(<span class="at">y =</span> power <span class="sc">*</span> <span class="dv">100</span>),     <span class="co"># exact curve from Q13</span></span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>            <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">colour =</span> <span class="st">"grey40"</span>) <span class="sc">+</span></span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">colour =</span> <span class="st">"#E69F00"</span>, <span class="at">size =</span> <span class="dv">3</span>) <span class="sc">+</span></span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> <span class="fu">seq</span>(<span class="dv">50</span>, <span class="dv">500</span>, <span class="at">by =</span> <span class="dv">50</span>)) <span class="sc">+</span></span>
+<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_continuous</span>(<span class="at">limits =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">100</span>)) <span class="sc">+</span></span>
+<span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Total sample size"</span>,</span>
+<span id="cb29-8"><a href="#cb29-8" aria-hidden="true" tabindex="-1"></a>       <span class="at">y =</span> <span class="st">"Number of significant results (out of 100)"</span>,</span>
+<span id="cb29-9"><a href="#cb29-9" aria-hidden="true" tabindex="-1"></a>       <span class="at">title =</span> <span class="st">"Simulated power (points) and exact power (dashed line)"</span>) <span class="sc">+</span></span>
+<span id="cb29-10"><a href="#cb29-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">12</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="PS71020_Unit10_Lab_files/figure-html/unnamed-chunk-11-1.png" class="img-fluid figure-img" width="672"></p>
+<figcaption>Simulated power (points: number of significant results out of 100 simulated studies) and exact power (dashed line) against total sample size.</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>The simulated points follow the exact curve, but scatter around it, because each point is based on only 100 simulated studies. The scatter can be large enough that the number of significant results occasionally goes <em>down</em> when the sample size goes up. Look at your own table to see whether that happened in your run.</p>
+</section>
+<section id="section-e.-changing-the-parameters-of-a-t-test" class="level2">
+<h2 class="anchored" data-anchor-id="section-e.-changing-the-parameters-of-a-t-test">SECTION E. CHANGING THE PARAMETERS OF A t-TEST</h2>
+<p>To see what changes power, it helps to <em>see</em> the diagram from Section A change as we alter the study. To do this we will use a function called <code>power_diagram()</code>. It draws the same kind of diagram as in Section A (for a one-sample <em>t</em>-test, i.e.&nbsp;testing whether a sample mean differs from a known population mean; the logic is identical for the two-group test) and works out the power for you.</p>
+<p>You do not need to understand how the function works inside. Click the “Show the power_diagram() code” bar below to reveal the code, then copy it into your script and run it. (It defines the function, so nothing will appear until you use it.)</p>
+<p>If you download the function from the VLE to use on your own computer, make sure it is in the same folder as the rest of your code. Open it in RStudio and then in the top right of the script press the ‘Source’ button. Doing this makes it available to be called by name on the command line.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show the power_diagram() code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="co"># power_diagram(): draw the power diagram for a ONE-SAMPLE t-test</span></span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a><span class="co"># (an R replacement for the Howell / Griffiths Excel demo).</span></span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a>power_diagram <span class="ot">&lt;-</span> <span class="cf">function</span>(<span class="at">pop_mean =</span> <span class="dv">100</span>,  <span class="co"># mean under the null hypothesis (H0)</span></span>
+<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a>                          <span class="at">sd       =</span> <span class="dv">15</span>,   <span class="co"># presumed standard deviation of the variable</span></span>
+<span id="cb30-7"><a href="#cb30-7" aria-hidden="true" tabindex="-1"></a>                          <span class="at">h1_mean  =</span> <span class="dv">105</span>,  <span class="co"># mean under the alternative hypothesis (H1)</span></span>
+<span id="cb30-8"><a href="#cb30-8" aria-hidden="true" tabindex="-1"></a>                          <span class="at">n        =</span> <span class="dv">25</span>,   <span class="co"># sample size</span></span>
+<span id="cb30-9"><a href="#cb30-9" aria-hidden="true" tabindex="-1"></a>                          <span class="at">alpha    =</span> <span class="fl">0.05</span>, <span class="co"># significance level</span></span>
+<span id="cb30-10"><a href="#cb30-10" aria-hidden="true" tabindex="-1"></a>                          <span class="at">tails    =</span> <span class="dv">2</span>,    <span class="co"># 1 or 2 tailed test</span></span>
+<span id="cb30-11"><a href="#cb30-11" aria-hidden="true" tabindex="-1"></a>                          <span class="at">plot     =</span> <span class="cn">TRUE</span>) <span class="co"># FALSE = just calculate, no diagram</span></span>
+<span id="cb30-12"><a href="#cb30-12" aria-hidden="true" tabindex="-1"></a>{</span>
+<span id="cb30-13"><a href="#cb30-13" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (alpha <span class="sc">&lt;=</span> <span class="dv">0</span> <span class="sc">||</span> alpha <span class="sc">&gt;=</span> <span class="dv">1</span>) <span class="fu">stop</span>(<span class="st">"alpha must be between 0 and 1"</span>)</span>
+<span id="cb30-14"><a href="#cb30-14" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="sc">!</span>tails <span class="sc">%in%</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>))      <span class="fu">stop</span>(<span class="st">"tails must be 1 or 2"</span>)</span>
+<span id="cb30-15"><a href="#cb30-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-16"><a href="#cb30-16" aria-hidden="true" tabindex="-1"></a>  se   <span class="ot">&lt;-</span> sd <span class="sc">/</span> <span class="fu">sqrt</span>(n)              <span class="co"># standard error of the mean</span></span>
+<span id="cb30-17"><a href="#cb30-17" aria-hidden="true" tabindex="-1"></a>  df   <span class="ot">&lt;-</span> n <span class="sc">-</span> <span class="dv">1</span></span>
+<span id="cb30-18"><a href="#cb30-18" aria-hidden="true" tabindex="-1"></a>  d    <span class="ot">&lt;-</span> (h1_mean <span class="sc">-</span> pop_mean) <span class="sc">/</span> sd <span class="co"># Cohen's d</span></span>
+<span id="cb30-19"><a href="#cb30-19" aria-hidden="true" tabindex="-1"></a>  ncp  <span class="ot">&lt;-</span> d <span class="sc">*</span> <span class="fu">sqrt</span>(n)               <span class="co"># where the H1 curve is centred (on the t scale)</span></span>
+<span id="cb30-20"><a href="#cb30-20" aria-hidden="true" tabindex="-1"></a>  dir  <span class="ot">&lt;-</span> <span class="cf">if</span> (d <span class="sc">&gt;=</span> <span class="dv">0</span>) <span class="dv">1</span> <span class="cf">else</span> <span class="sc">-</span><span class="dv">1</span>     <span class="co"># a one-tailed test looks in the direction of H1</span></span>
+<span id="cb30-21"><a href="#cb30-21" aria-hidden="true" tabindex="-1"></a>  tcrit <span class="ot">&lt;-</span> <span class="cf">if</span> (tails <span class="sc">==</span> <span class="dv">2</span>) <span class="fu">qt</span>(<span class="dv">1</span> <span class="sc">-</span> alpha <span class="sc">/</span> <span class="dv">2</span>, df) <span class="cf">else</span> <span class="fu">qt</span>(<span class="dv">1</span> <span class="sc">-</span> alpha, df)</span>
+<span id="cb30-22"><a href="#cb30-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-23"><a href="#cb30-23" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Probability of landing in the rejection region(s) when H1 is true = power</span></span>
+<span id="cb30-24"><a href="#cb30-24" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (tails <span class="sc">==</span> <span class="dv">2</span>) {</span>
+<span id="cb30-25"><a href="#cb30-25" aria-hidden="true" tabindex="-1"></a>    power <span class="ot">&lt;-</span> <span class="fu">pt</span>(tcrit, df, ncp, <span class="at">lower.tail =</span> <span class="cn">FALSE</span>) <span class="sc">+</span> <span class="fu">pt</span>(<span class="sc">-</span>tcrit, df, ncp)</span>
+<span id="cb30-26"><a href="#cb30-26" aria-hidden="true" tabindex="-1"></a>  } <span class="cf">else</span> <span class="cf">if</span> (dir <span class="sc">==</span> <span class="dv">1</span>) {</span>
+<span id="cb30-27"><a href="#cb30-27" aria-hidden="true" tabindex="-1"></a>    power <span class="ot">&lt;-</span> <span class="fu">pt</span>(tcrit, df, ncp, <span class="at">lower.tail =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb30-28"><a href="#cb30-28" aria-hidden="true" tabindex="-1"></a>  } <span class="cf">else</span> {</span>
+<span id="cb30-29"><a href="#cb30-29" aria-hidden="true" tabindex="-1"></a>    power <span class="ot">&lt;-</span> <span class="fu">pt</span>(<span class="sc">-</span>tcrit, df, ncp)</span>
+<span id="cb30-30"><a href="#cb30-30" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb30-31"><a href="#cb30-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-32"><a href="#cb30-32" aria-hidden="true" tabindex="-1"></a>  crit_scores <span class="ot">&lt;-</span> <span class="cf">if</span> (tails <span class="sc">==</span> <span class="dv">2</span>) pop_mean <span class="sc">+</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">1</span>, <span class="dv">1</span>) <span class="sc">*</span> tcrit <span class="sc">*</span> se</span>
+<span id="cb30-33"><a href="#cb30-33" aria-hidden="true" tabindex="-1"></a>                 <span class="cf">else</span> pop_mean <span class="sc">+</span> dir <span class="sc">*</span> tcrit <span class="sc">*</span> se</span>
+<span id="cb30-34"><a href="#cb30-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-35"><a href="#cb30-35" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (plot) {</span>
+<span id="cb30-36"><a href="#cb30-36" aria-hidden="true" tabindex="-1"></a>    t <span class="ot">&lt;-</span> <span class="fu">sort</span>(<span class="fu">unique</span>(<span class="fu">c</span>(<span class="fu">seq</span>(<span class="fu">min</span>(<span class="sc">-</span><span class="dv">4</span>, ncp <span class="sc">-</span> <span class="dv">4</span>), <span class="fu">max</span>(<span class="dv">4</span>, ncp <span class="sc">+</span> <span class="dv">4</span>), <span class="at">length.out =</span> <span class="dv">800</span>),</span>
+<span id="cb30-37"><a href="#cb30-37" aria-hidden="true" tabindex="-1"></a>                       <span class="sc">-</span>tcrit, tcrit)))</span>
+<span id="cb30-38"><a href="#cb30-38" aria-hidden="true" tabindex="-1"></a>    dat <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">t =</span> t, <span class="at">h0 =</span> <span class="fu">dt</span>(t, df), <span class="at">h1 =</span> <span class="fu">dt</span>(t, df, ncp))</span>
+<span id="cb30-39"><a href="#cb30-39" aria-hidden="true" tabindex="-1"></a>    pieces <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">left =</span> dat<span class="sc">$</span>t <span class="sc">&lt;=</span> <span class="sc">-</span>tcrit,</span>
+<span id="cb30-40"><a href="#cb30-40" aria-hidden="true" tabindex="-1"></a>                   <span class="at">mid  =</span> dat<span class="sc">$</span>t <span class="sc">&gt;=</span> <span class="sc">-</span>tcrit <span class="sc">&amp;</span> dat<span class="sc">$</span>t <span class="sc">&lt;=</span> tcrit,</span>
+<span id="cb30-41"><a href="#cb30-41" aria-hidden="true" tabindex="-1"></a>                   <span class="at">right =</span> dat<span class="sc">$</span>t <span class="sc">&gt;=</span> tcrit)</span>
+<span id="cb30-42"><a href="#cb30-42" aria-hidden="true" tabindex="-1"></a>    reject <span class="ot">&lt;-</span> <span class="cf">if</span> (tails <span class="sc">==</span> <span class="dv">2</span>) <span class="fu">c</span>(<span class="st">"left"</span>, <span class="st">"right"</span>) <span class="cf">else</span> <span class="cf">if</span> (dir <span class="sc">==</span> <span class="dv">1</span>) <span class="st">"right"</span> <span class="cf">else</span> <span class="st">"left"</span></span>
+<span id="cb30-43"><a href="#cb30-43" aria-hidden="true" tabindex="-1"></a>    fills <span class="ot">&lt;-</span> <span class="fu">do.call</span>(rbind, <span class="fu">lapply</span>(<span class="fu">names</span>(pieces), <span class="cf">function</span>(p) {</span>
+<span id="cb30-44"><a href="#cb30-44" aria-hidden="true" tabindex="-1"></a>      sub <span class="ot">&lt;-</span> dat[pieces[[p]], ]</span>
+<span id="cb30-45"><a href="#cb30-45" aria-hidden="true" tabindex="-1"></a>      <span class="cf">if</span> (p <span class="sc">%in%</span> reject) {</span>
+<span id="cb30-46"><a href="#cb30-46" aria-hidden="true" tabindex="-1"></a>        <span class="fu">rbind</span>(<span class="fu">data.frame</span>(<span class="at">t =</span> sub<span class="sc">$</span>t, <span class="at">y =</span> sub<span class="sc">$</span>h0, <span class="at">region =</span> <span class="st">"Type I error (alpha)"</span>, <span class="at">piece =</span> p),</span>
+<span id="cb30-47"><a href="#cb30-47" aria-hidden="true" tabindex="-1"></a>              <span class="fu">data.frame</span>(<span class="at">t =</span> sub<span class="sc">$</span>t, <span class="at">y =</span> sub<span class="sc">$</span>h1, <span class="at">region =</span> <span class="st">"Power"</span>, <span class="at">piece =</span> p))</span>
+<span id="cb30-48"><a href="#cb30-48" aria-hidden="true" tabindex="-1"></a>      } <span class="cf">else</span> {</span>
+<span id="cb30-49"><a href="#cb30-49" aria-hidden="true" tabindex="-1"></a>        <span class="fu">data.frame</span>(<span class="at">t =</span> sub<span class="sc">$</span>t, <span class="at">y =</span> sub<span class="sc">$</span>h1, <span class="at">region =</span> <span class="st">"Type II error (beta)"</span>, <span class="at">piece =</span> p)</span>
+<span id="cb30-50"><a href="#cb30-50" aria-hidden="true" tabindex="-1"></a>      }</span>
+<span id="cb30-51"><a href="#cb30-51" aria-hidden="true" tabindex="-1"></a>    }))</span>
+<span id="cb30-52"><a href="#cb30-52" aria-hidden="true" tabindex="-1"></a>    <span class="co"># draw Type I error last so it sits on top of the (larger) power area</span></span>
+<span id="cb30-53"><a href="#cb30-53" aria-hidden="true" tabindex="-1"></a>    fills<span class="sc">$</span>region <span class="ot">&lt;-</span> <span class="fu">factor</span>(fills<span class="sc">$</span>region,</span>
+<span id="cb30-54"><a href="#cb30-54" aria-hidden="true" tabindex="-1"></a>                           <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"Power"</span>, <span class="st">"Type II error (beta)"</span>, <span class="st">"Type I error (alpha)"</span>))</span>
+<span id="cb30-55"><a href="#cb30-55" aria-hidden="true" tabindex="-1"></a>    fills <span class="ot">&lt;-</span> fills[<span class="fu">order</span>(fills<span class="sc">$</span>region), ]</span>
+<span id="cb30-56"><a href="#cb30-56" aria-hidden="true" tabindex="-1"></a>    vlines <span class="ot">&lt;-</span> <span class="cf">if</span> (tails <span class="sc">==</span> <span class="dv">2</span>) <span class="fu">c</span>(<span class="sc">-</span>tcrit, tcrit) <span class="cf">else</span> dir <span class="sc">*</span> tcrit</span>
+<span id="cb30-57"><a href="#cb30-57" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-58"><a href="#cb30-58" aria-hidden="true" tabindex="-1"></a>    p <span class="ot">&lt;-</span> <span class="fu">ggplot</span>() <span class="sc">+</span></span>
+<span id="cb30-59"><a href="#cb30-59" aria-hidden="true" tabindex="-1"></a>      <span class="fu">geom_ribbon</span>(<span class="at">data =</span> fills, <span class="fu">aes</span>(<span class="at">x =</span> t, <span class="at">ymin =</span> <span class="dv">0</span>, <span class="at">ymax =</span> y, <span class="at">fill =</span> region,</span>
+<span id="cb30-60"><a href="#cb30-60" aria-hidden="true" tabindex="-1"></a>                                    <span class="at">group =</span> <span class="fu">interaction</span>(region, piece)),</span>
+<span id="cb30-61"><a href="#cb30-61" aria-hidden="true" tabindex="-1"></a>                  <span class="at">alpha =</span> <span class="fl">0.45</span>) <span class="sc">+</span></span>
+<span id="cb30-62"><a href="#cb30-62" aria-hidden="true" tabindex="-1"></a>      <span class="fu">geom_line</span>(<span class="at">data =</span> dat, <span class="fu">aes</span>(<span class="at">x =</span> t, <span class="at">y =</span> h0, <span class="at">colour =</span> <span class="st">"H0"</span>), <span class="at">linewidth =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb30-63"><a href="#cb30-63" aria-hidden="true" tabindex="-1"></a>      <span class="fu">geom_line</span>(<span class="at">data =</span> dat, <span class="fu">aes</span>(<span class="at">x =</span> t, <span class="at">y =</span> h1, <span class="at">colour =</span> <span class="st">"H1"</span>), <span class="at">linewidth =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb30-64"><a href="#cb30-64" aria-hidden="true" tabindex="-1"></a>      <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> vlines, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">colour =</span> <span class="st">"grey30"</span>) <span class="sc">+</span></span>
+<span id="cb30-65"><a href="#cb30-65" aria-hidden="true" tabindex="-1"></a>      <span class="fu">scale_fill_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"Power"</span> <span class="ot">=</span> <span class="st">"#0072B2"</span>,</span>
+<span id="cb30-66"><a href="#cb30-66" aria-hidden="true" tabindex="-1"></a>                                   <span class="st">"Type II error (beta)"</span> <span class="ot">=</span> <span class="st">"#E69F00"</span>,</span>
+<span id="cb30-67"><a href="#cb30-67" aria-hidden="true" tabindex="-1"></a>                                   <span class="st">"Type I error (alpha)"</span> <span class="ot">=</span> <span class="st">"#B2182B"</span>),</span>
+<span id="cb30-68"><a href="#cb30-68" aria-hidden="true" tabindex="-1"></a>                        <span class="at">breaks =</span> <span class="fu">c</span>(<span class="st">"Type I error (alpha)"</span>, <span class="st">"Power"</span>, <span class="st">"Type II error (beta)"</span>),</span>
+<span id="cb30-69"><a href="#cb30-69" aria-hidden="true" tabindex="-1"></a>                        <span class="at">name =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
+<span id="cb30-70"><a href="#cb30-70" aria-hidden="true" tabindex="-1"></a>      <span class="fu">scale_colour_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"H0"</span> <span class="ot">=</span> <span class="st">"#B2182B"</span>, <span class="st">"H1"</span> <span class="ot">=</span> <span class="st">"#0072B2"</span>),</span>
+<span id="cb30-71"><a href="#cb30-71" aria-hidden="true" tabindex="-1"></a>                          <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"H0"</span> <span class="ot">=</span> <span class="st">"Distribution under H0"</span>,</span>
+<span id="cb30-72"><a href="#cb30-72" aria-hidden="true" tabindex="-1"></a>                                     <span class="st">"H1"</span> <span class="ot">=</span> <span class="st">"Distribution under H1"</span>),</span>
+<span id="cb30-73"><a href="#cb30-73" aria-hidden="true" tabindex="-1"></a>                          <span class="at">name =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
+<span id="cb30-74"><a href="#cb30-74" aria-hidden="true" tabindex="-1"></a>      <span class="fu">scale_x_continuous</span>(<span class="at">name =</span> <span class="st">"t statistic"</span>,</span>
+<span id="cb30-75"><a href="#cb30-75" aria-hidden="true" tabindex="-1"></a>                         <span class="at">sec.axis =</span> <span class="fu">sec_axis</span>(<span class="sc">~</span> pop_mean <span class="sc">+</span> . <span class="sc">*</span> se, <span class="at">name =</span> <span class="st">"Sample mean"</span>)) <span class="sc">+</span></span>
+<span id="cb30-76"><a href="#cb30-76" aria-hidden="true" tabindex="-1"></a>      <span class="fu">labs</span>(<span class="at">y =</span> <span class="st">"Density"</span>,</span>
+<span id="cb30-77"><a href="#cb30-77" aria-hidden="true" tabindex="-1"></a>           <span class="at">title =</span> <span class="fu">sprintf</span>(<span class="st">"Power = %.3f   (Type II error = %.3f, alpha = %s)"</span>,</span>
+<span id="cb30-78"><a href="#cb30-78" aria-hidden="true" tabindex="-1"></a>                           power, <span class="dv">1</span> <span class="sc">-</span> power, <span class="fu">format</span>(alpha)),</span>
+<span id="cb30-79"><a href="#cb30-79" aria-hidden="true" tabindex="-1"></a>           <span class="at">subtitle =</span> <span class="fu">sprintf</span>(</span>
+<span id="cb30-80"><a href="#cb30-80" aria-hidden="true" tabindex="-1"></a>             <span class="st">"Cohen's d = %.2f | critical sample mean%s = %s | n = %d, SD = %s, %d-tailed"</span>,</span>
+<span id="cb30-81"><a href="#cb30-81" aria-hidden="true" tabindex="-1"></a>             d, <span class="cf">if</span> (tails <span class="sc">==</span> <span class="dv">2</span>) <span class="st">"s"</span> <span class="cf">else</span> <span class="st">""</span>,</span>
+<span id="cb30-82"><a href="#cb30-82" aria-hidden="true" tabindex="-1"></a>             <span class="fu">paste</span>(<span class="fu">sprintf</span>(<span class="st">"%.1f"</span>, crit_scores), <span class="at">collapse =</span> <span class="st">" and "</span>), n, <span class="fu">format</span>(sd), tails)) <span class="sc">+</span></span>
+<span id="cb30-83"><a href="#cb30-83" aria-hidden="true" tabindex="-1"></a>      <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">12</span>) <span class="sc">+</span></span>
+<span id="cb30-84"><a href="#cb30-84" aria-hidden="true" tabindex="-1"></a>      <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"bottom"</span>, <span class="at">legend.box =</span> <span class="st">"vertical"</span>,</span>
+<span id="cb30-85"><a href="#cb30-85" aria-hidden="true" tabindex="-1"></a>            <span class="at">legend.spacing.y =</span> <span class="fu">unit</span>(<span class="dv">0</span>, <span class="st">"pt"</span>), <span class="at">axis.text.y =</span> <span class="fu">element_blank</span>(),</span>
+<span id="cb30-86"><a href="#cb30-86" aria-hidden="true" tabindex="-1"></a>            <span class="at">panel.grid.minor =</span> <span class="fu">element_blank</span>(), <span class="at">panel.grid.major.y =</span> <span class="fu">element_blank</span>())</span>
+<span id="cb30-87"><a href="#cb30-87" aria-hidden="true" tabindex="-1"></a>    <span class="fu">print</span>(p)</span>
+<span id="cb30-88"><a href="#cb30-88" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb30-89"><a href="#cb30-89" aria-hidden="true" tabindex="-1"></a>  <span class="fu">invisible</span>(power)</span>
+<span id="cb30-90"><a href="#cb30-90" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>Using the function means giving it values for the arguments below (the defaults are shown, so <code>power_diagram()</code> with nothing in the brackets uses them all):</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 14%">
+<col style="width: 71%">
+<col style="width: 14%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Argument</th>
+<th style="text-align: left;">Meaning</th>
+<th style="text-align: left;">Default</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>pop_mean</code></td>
+<td style="text-align: left;">Population mean, i.e.&nbsp;the mean under the null hypothesis (<span class="math inline">\(\mu_0\)</span>)</td>
+<td style="text-align: left;">100</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>sd</code></td>
+<td style="text-align: left;">Presumed standard deviation of the variable</td>
+<td style="text-align: left;">15</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>h1_mean</code></td>
+<td style="text-align: left;">The mean under the alternative hypothesis (<span class="math inline">\(\mu_1\)</span>)</td>
+<td style="text-align: left;">105</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>n</code></td>
+<td style="text-align: left;">Sample size</td>
+<td style="text-align: left;">25</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>alpha</code></td>
+<td style="text-align: left;">Significance level</td>
+<td style="text-align: left;">0.05</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>tails</code></td>
+<td style="text-align: left;">One-tailed (1) or two-tailed (2) test</td>
+<td style="text-align: left;">2</td>
+</tr>
+</tbody>
+</table>
+<p>Run it with the default values:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="fu">power_diagram</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="PS71020_Unit10_Lab_files/figure-html/power-diagram-default-1.png" class="img-fluid figure-img" width="672"></p>
+<figcaption>Power diagram for the default values: population mean 100, SD 15, H1 mean 105, n = 25, alpha = .05, two-tailed. The red curve is the distribution under H0, the blue curve the distribution under H1. The dashed lines are the critical values.</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>Compare the diagram with the one in Section A. Identify the areas you labelled in the first question: the Type I error rate (alpha), power and the Type II error rate (the sizes of these are given at the top of the plot). The top axis shows the <em>sample mean</em> (the scale used in Section A); the bottom axis shows the same thing as a <em>t</em> statistic.</p>
+<p>You can then simulate different settings like this:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="fu">power_diagram</span>(<span class="at">h1_mean =</span> <span class="dv">100</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="PS71020_Unit10_Lab_files/figure-html/unnamed-chunk-12-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>If you change the following, will power increase or decrease? Why? Verify your answers by running <code>power_diagram()</code> with the relevant argument changed (for example, <code>power_diagram(h1_mean = 110)</code> for the first one) and comparing the power with the default value above.</strong></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 38%">
+<col style="width: 14%">
+<col style="width: 46%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: left;">Does power increase, decrease, or stay the same?</th>
+<th style="text-align: left;">Why?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">1. Increase the mean under the alternative hypothesis (<code>h1_mean</code>)</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2. The original variable has a smaller standard deviation (<code>sd</code>)</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">3. Change from a two-tailed test to one-tailed (<code>tails</code>)</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">4. Increase the sample size (<code>n</code>)</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">5. Reduce alpha, e.g.&nbsp;from .05 to .01 (<code>alpha</code>)</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+</tr>
+</tbody>
+</table>
+<div class="answer-box">
+<p><input type="text" class="answer-input" placeholder="Type your answer here..."> <button class="reveal-btn" disabled="">Show answer</button></p>
+<div class="answer">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 38%">
+<col style="width: 14%">
+<col style="width: 46%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: left;">Does power increase, decrease, or stay the same?</th>
+<th style="text-align: left;">Why?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">1. Increase the mean under the alternative hypothesis</td>
+<td style="text-align: left;">Increases</td>
+<td style="text-align: left;">Hypothesised effect size (Cohen’s <em>d</em>) increases (so is easier to detect)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2. The original variable has a smaller standard deviation</td>
+<td style="text-align: left;">Increases</td>
+<td style="text-align: left;">Hypothesised effect size (Cohen’s <em>d</em>) increases</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">3. Change from a two-tailed test to one-tailed</td>
+<td style="text-align: left;">Increases</td>
+<td style="text-align: left;">Critical value moves to the left, so more of the <em>H</em><sub>1</sub> curve is to the right of it</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">4. Increase the sample size</td>
+<td style="text-align: left;">Increases</td>
+<td style="text-align: left;">Standard Error of the mean decreases, making the sampling distributions thinner, so critical value moves to the left</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">5. Reduce alpha, e.g.&nbsp;from .05 to .01</td>
+<td style="text-align: left;">Decreases</td>
+<td style="text-align: left;">Critical value moves to the right, so less of the <em>H</em><sub>1</sub> curve is to the right of it</td>
+</tr>
+</tbody>
+</table>
+<p>You can check the power values without drawing the diagrams by adding <code>plot = FALSE</code>, which makes the function return just the power:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="fu">data.frame</span>(</span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">change =</span> <span class="fu">c</span>(<span class="st">"Default (no change)"</span>,</span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>             <span class="st">"1. h1_mean = 110"</span>,</span>
+<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a>             <span class="st">"2. sd = 10"</span>,</span>
+<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a>             <span class="st">"3. tails = 1"</span>,</span>
+<span id="cb33-6"><a href="#cb33-6" aria-hidden="true" tabindex="-1"></a>             <span class="st">"4. n = 50"</span>,</span>
+<span id="cb33-7"><a href="#cb33-7" aria-hidden="true" tabindex="-1"></a>             <span class="st">"5. alpha = 0.01"</span>),</span>
+<span id="cb33-8"><a href="#cb33-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">power =</span> <span class="fu">round</span>(<span class="fu">c</span>(<span class="fu">power_diagram</span>(<span class="at">plot =</span> <span class="cn">FALSE</span>),</span>
+<span id="cb33-9"><a href="#cb33-9" aria-hidden="true" tabindex="-1"></a>                  <span class="fu">power_diagram</span>(<span class="at">h1_mean =</span> <span class="dv">110</span>, <span class="at">plot =</span> <span class="cn">FALSE</span>),</span>
+<span id="cb33-10"><a href="#cb33-10" aria-hidden="true" tabindex="-1"></a>                  <span class="fu">power_diagram</span>(<span class="at">sd =</span> <span class="dv">10</span>, <span class="at">plot =</span> <span class="cn">FALSE</span>),</span>
+<span id="cb33-11"><a href="#cb33-11" aria-hidden="true" tabindex="-1"></a>                  <span class="fu">power_diagram</span>(<span class="at">tails =</span> <span class="dv">1</span>, <span class="at">plot =</span> <span class="cn">FALSE</span>),</span>
+<span id="cb33-12"><a href="#cb33-12" aria-hidden="true" tabindex="-1"></a>                  <span class="fu">power_diagram</span>(<span class="at">n =</span> <span class="dv">50</span>, <span class="at">plot =</span> <span class="cn">FALSE</span>),</span>
+<span id="cb33-13"><a href="#cb33-13" aria-hidden="true" tabindex="-1"></a>                  <span class="fu">power_diagram</span>(<span class="at">alpha =</span> <span class="fl">0.01</span>, <span class="at">plot =</span> <span class="cn">FALSE</span>)), <span class="dv">3</span>)</span>
+<span id="cb33-14"><a href="#cb33-14" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>               change power
+1 Default (no change) 0.360
+2    1. h1_mean = 110 0.892
+3          2. sd = 10 0.670
+4        3. tails = 1 0.490
+5           4. n = 50 0.637
+6     5. alpha = 0.01 0.153</code></pre>
+</div>
+</div>
+<p>Powers 1–4 are larger than the default and power 5 is smaller, in line with the table. (Because the function uses the exact <em>t</em> distribution these values agree with <code>pwr.t.test(..., type = "one.sample")</code>; for example <code>pwr.t.test(n = 25, d = 5/15, sig.level = 0.05, type = "one.sample")</code>.)</p>
+</div>
+</div>
+</section>
+<section id="section-f.-more-practice-in-r-correlations" class="level2">
+<h2 class="anchored" data-anchor-id="section-f.-more-practice-in-r-correlations">SECTION F. MORE PRACTICE IN R (CORRELATIONS)</h2>
+<p>The R function for the power of a correlation is <code>pwr.r.test()</code>. It works like <code>pwr.t.test()</code>: give it everything except the one thing you want to calculate. Note that <code>n</code> is the <strong>total</strong> number of participants here (there are no separate groups).</p>
+<p><strong>A researcher intends to recruit participants for a study which she will analyse with a two-tailed correlation and a conventional alpha level (<em>p</em> = .05). She expects the correlation to be 0.5 and she requires power of .80. What sample size does she need?</strong></p>
+<div class="answer-box">
+<p><input type="text" class="answer-input" placeholder="Type your answer here..."> <button class="reveal-btn" disabled="">Show answer</button></p>
+<div class="answer">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="co"># pwr.r.test(): n is the TOTAL number of participants</span></span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a>q18 <span class="ot">&lt;-</span> <span class="fu">pwr.r.test</span>(<span class="at">r =</span> <span class="fl">0.5</span>, <span class="at">sig.level =</span> <span class="fl">0.05</span>, <span class="at">power =</span> <span class="fl">0.80</span>,</span>
+<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a>                  <span class="at">alternative =</span> <span class="st">"two.sided"</span>)</span>
+<span id="cb35-4"><a href="#cb35-4" aria-hidden="true" tabindex="-1"></a>q18</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+     approximate correlation power calculation (arctangh transformation) 
+
+              n = 28.24841
+              r = 0.5
+      sig.level = 0.05
+          power = 0.8
+    alternative = two.sided</code></pre>
+</div>
+</div>
+<p>29 (R gives <em>n</em> = 28.2, which we round up).</p>
+</div>
+</div>
+<p>We can also perform this in GPower. Enter the appropriate values in GPower, the Test Family is Exact and the Statistical Test is Correlation: Bivariate Normal Model (the bottom value is the correlation under the null hypothesis, so keep the default value of 0).</p>
+<p><strong>What sample size does GPower suggest she needs?</strong></p>
+<div class="answer-box">
+<p><input type="text" class="answer-input" placeholder="Type your answer here..."> <button class="reveal-btn" disabled="">Show answer</button></p>
+<div class="answer">
+<p>It gives us the same number of 29 after rounding up.</p>
+</div>
+</div>
+<p><strong>How does the required sample size change if the researcher requires power of 95%?</strong></p>
+<div class="answer-box">
+<p><input type="text" class="answer-input" placeholder="Type your answer here..."> <button class="reveal-btn" disabled="">Show answer</button></p>
+<div class="answer">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a>q19 <span class="ot">&lt;-</span> <span class="fu">pwr.r.test</span>(<span class="at">r =</span> <span class="fl">0.5</span>, <span class="at">sig.level =</span> <span class="fl">0.05</span>, <span class="at">power =</span> <span class="fl">0.95</span>,</span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a>                  <span class="at">alternative =</span> <span class="st">"two.sided"</span>)</span>
+<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a>q19</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+     approximate correlation power calculation (arctangh transformation) 
+
+              n = 45.26375
+              r = 0.5
+      sig.level = 0.05
+          power = 0.95
+    alternative = two.sided</code></pre>
+</div>
+</div>
+<p>It is now 46 (45.3 rounded up).</p>
+</div>
+</div>
+<p>These analyses hopefully give you some food for thought when thinking about the types of sample sizes that are needed for detecting different correlations (depending on your preferred power).</p>
+</section>
+<section id="section-g.-r-or-gpower" class="level2">
+<h2 class="anchored" data-anchor-id="section-g.-r-or-gpower">SECTION G. R OR GPOWER</h2>
+<p>Why bother with R for power? GPower is a perfectly good tool for simple designs, such as a t-test, a correlation or a one-way ANOVA, and you will probably use it for these. But GPower can only calculate power for the designs that someone has built into its menus. Real studies often don’t fit those menus. A mixed ANOVA with several time points, a multilevel model with participants nested in groups, or a study where you expect missing data or unequal group sizes all fall outside what GPower offers, or it only gives a rough approximation. In R, you can instead simulate the study: generate fake data with the structure, effect sizes and variability you expect, run the exact analysis you plan to use, and repeat this many times. The proportion of simulated studies that give a significant result is your power. This is the same logic as the simulation in Section D, where we repeated the blood pressure study 100 times and the percentage of significant results matched the power from pwr. It also makes your assumptions explicit, because you have to say how big the effects are and how much the data vary. The code is also a record of exactly how you arrived at your sample size, which you can share, check and adapt. In this week’s homework you will use this approach to estimate the power of a mixed ANOVA and a mixed model, where no simple formula or GPower setting exists. Think of Section D as the practice run for that.</p>
+
+
+</section>
+
+
+<div id="quarto-appendix" class="default"><section id="footnotes" class="footnotes footnotes-end-of-document" role="doc-endnotes"><h2 class="anchored quarto-appendix-heading">Footnotes</h2>
+
+<ol>
+<li id="fn1"><p>Note that we should use <em>m</em> to represent a mean from a sample, and the equivalent Greek letter <em>μ</em> to represent a mean from a population. This same calculation of Cohen’s <em>d</em> applies in either case; we have used <em>m</em> here.<a href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section></div></main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<script src="answer-gate.js"></script>
+
+
+
+
+</body></html>

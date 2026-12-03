@@ -1,0 +1,862 @@
+---
+title: "PS71020_Unit10_Lab"
+subtitle: "Statistical Power"
+format:
+  html:
+    toc: true
+    toc-depth: 2
+    number-sections: false
+    theme: cosmo
+    css: worksheet.css 
+---
+
+
+### Learning Outcomes:  
+
+1 - Understand theories of statistical power and sampling distributions. \
+
+2 - Calculate effect size from previous data. \
+
+3 - Use R (the **pwr** package) & GPower to calculate participant numbers for a study. \
+
+4 - Use R & GPower to run a sensitivity analysis, plot power and use R to simulate studies. \
+
+5 - Understand the effects of changing the parameters of a test. \
+
+
+
+### Materials Used:
+
+We will use the packages **pwr** and **ggplot2**. These are already installed on the RStudio Server but if you are working on your own laptop you may need to install them. 
+
+The Campbell et al. and Cohen (1992) papers are on the VLE.
+
+In Section E we also use a short function, `power_diagram()`, which draws power diagrams; its code is given in the worksheet (and is also on the VLE as `power_diagram.R`).
+
+We will also use a free piece of software called GPower, you can find and download it here [GPower Web Page](https://www.psychologie.hhu.de/arbeitsgruppen/allgemeine-psychologie-und-arbeitspsychologie/gpower).
+
+If you are using the lab computer please download the windows zip file from the website, unzip it and run the application from in there. The GPower installation on the lab PCs is not working correctly at the moment.
+
+::: {.callout-note appearance="simple"}
+## Some general notes about the weekly labs
+
+You should go through the worksheet during the lab and try to complete as much of it during the lab as you can. You can work on the sheet individually or in small groups during the lab. Try to answer the lab worksheet questions in your own words however. If you are unable to finish the worksheet during the class, try to finish it outside class time. Try to attempt the answer before using the 'Show Answer' button.
+
+As you go through the sheet, copy the relevant lines of code to your own analysis script.
+
+A complete model answers script will be available on the VLE page from Fridays after the labs so you can check your own answers. 
+
+If you have any queries during the class, please feel free to ask your lab tutors. If your question relates specifically to the lecture content or the homework sheets, please contact Peter Holland by email or use the forum on the VLE page.
+:::
+
+
+## CREATE A NEW PROJECT
+
+Just as we did in previous weeks we are going to start by creating a new project for this week's lab. There is no data to load this week, so you do not need to create a data file in your project. Do still create a new script so you can copy the lines of code needed to run these analyses yourself.
+
+
+## SECTION A. POWER IN THE t-TEST (REVISION OF THEORY)
+
+The diagram below is often used to illustrate power for a *t*-test (shown as being two tailed).
+
+![The distribution of sample means under the null hypothesis (left, red) and under the alternative hypothesis (right, blue). Letters A–H mark the areas and values referred to in Q1.](images/power_diagram_t_test.png){width=75%}
+
+**Q1. State which labels represent the following.**
+
+*Under the null hypothesis (H~0~)*
+
+| | |
+|:-----------------------------------------------------------|:-------------------|
+| Mean of the sampling distribution (of means) under the null hypothesis (i.e. $\mu_0$) | |
+| Area(s) under the null hypothesis where the null hypothesis would be rejected | |
+| Area(s) representing the Type I error rate | |
+| Critical value of the mean, above which the null hypothesis will be rejected | |
+
+*Under the alternative hypothesis (H~1~; and supposing the H~1~ mean is greater than the H~0~ mean)*
+
+| | |
+|:-----------------------------------------------------------|:-------------------|
+| Critical value of the mean, above which the null hypothesis will be rejected | |
+| Distribution of sample means under the alternative hypothesis | |
+| Mean of the sampling distribution (of means) under the alternative hypothesis (i.e. $\mu_1$) | |
+| Power | |
+| Type II error rate | |
+
+::: {.answer-box}
+<input type="text" class="answer-input" placeholder="Type your answer here...">
+<button class="reveal-btn" disabled>Show answer</button>
+
+::: {.answer}
+
+*Under the null hypothesis (H~0~)*
+
+| | |
+|:-----------------------------------------------------------|:-------------------|
+| Mean of the sampling distribution (of means) under the null hypothesis (i.e. $\mu_0$) | **B** |
+| Area(s) under the null hypothesis where the null hypothesis would be rejected | **Areas A and D** |
+| Area(s) representing the Type I error rate | **The same, areas A and D** |
+| Critical value of the mean, above which the null hypothesis will be rejected | **C** |
+
+*Under the alternative hypothesis (H~1~)*
+
+| | |
+|:-----------------------------------------------------------|:-------------------|
+| Critical value of the mean, above which the null hypothesis will be rejected | **It is still C!** This is where the null hypothesis informs the alternative hypothesis. |
+| Distribution of sample means under the alternative hypothesis | **F** |
+| Mean of the sampling distribution (of means) under the alternative hypothesis (i.e. $\mu_1$) | **E** |
+| Power | **Area G**; all of distribution F to the right of the critical value |
+| Type II error rate | **Area H**; all of distribution F to the left of the critical value |
+
+:::
+:::
+
+Note – if the whole idea of sampling distributions is unclear to you, refer back to the Refresher materials or another suitable resource.
+
+
+**Q2. One convention for acceptable power is 80%. With 80% power, what is the type II error rate?**
+
+::: {.answer-box}
+<input type="text" class="answer-input" placeholder="Type your answer here...">
+<button class="reveal-btn" disabled>Show answer</button>
+
+::: {.answer}
+
+20%. (A 20% chance of not detecting the effect, when it exists as hypothesised.)
+
+If the alternative hypothesis is true, there are only two possibilities. Either we detect the effect, or we fail to detect it. The probability of detecting it is defined as power, so the chance of not detecting it (the type II error rate) must be 100% minus power.
+
+:::
+:::
+
+**Q3. The standard deviation of the sampling distributions above has a special name. What is it, and how can it be calculated?**
+
+::: {.answer-box}
+<input type="text" class="answer-input" placeholder="Type your answer here...">
+<button class="reveal-btn" disabled>Show answer</button>
+
+::: {.answer}
+
+It is called the Standard Error of the Mean (usually simply abbreviated to Standard Error [*SE*]). It can be calculated so simply that it can be confusing – it is the standard deviation of the original variable, divided by the square root of the sample size.
+
+Or as a formula:
+
+$$SE = \frac{SD}{\sqrt{N}}$$
+
+*Where*
+
+- *SE* = standard error of the mean
+- *SD* = standard deviation of the original variable
+- *N* = sample size
+
+:::
+:::
+
+**Q4. For a *t*-test, we commonly use an effect size called Cohen's *d*. How is it calculated?**
+
+::: {.answer-box}
+<input type="text" class="answer-input" placeholder="Type your answer here...">
+<button class="reveal-btn" disabled>Show answer</button>
+
+::: {.answer}
+
+The difference in means, divided by the standard deviation (of the original variable). [For power calculations we usually have an assumed standard deviation. For reporting results where we have separate standard deviations for each group we would probably calculate a pooled value combining both.]
+
+Or as a formula^[Note that we should use *m* to represent a mean from a sample, and the equivalent Greek letter *μ* to represent a mean from a population. This same calculation of Cohen's *d* applies in either case; we have used *m* here.]:
+
+$$d = \frac{m_{2} - m_{1}}{SD}$$
+
+Where
+
+- *d* = Cohen's *d*
+- *m*~1~ = mean under *H*~0~ (or mean of sample 1)
+- *m*~2~ = mean under *H*~1~ (or mean of sample 2)
+- *SD* = standard deviation
+
+:::
+:::
+
+
+## SECTION B. CALCULATIONS USING AN EXAMPLE STUDY: ESTIMATING THE REQUIRED SAMPLE SIZE
+
+Open the pdf of the Campbell et al. paper on the VLE. At the bottom of page 1145, it describes a hypothetical study concerning the difference in blood pressure between people with and without whorls in their fingerprints. Hence, it would have a between-subjects two-group design.
+
+To estimate the required sample size, we need to specify the smallest effect size we want to be able to detect. In this case, the minimum between-groups difference of interest is 5 mm Hg (this is a measure of blood pressure). The standard deviation of blood pressure (in each group) is presumed to be 17 mm Hg.
+
+**Q5. What is the appropriate effect size here and what is its value?**
+
+::: {.answer-box}
+<input type="text" class="answer-input" placeholder="Type your answer here...">
+<button class="reveal-btn" disabled>Show answer</button>
+
+::: {.answer}
+
+For a two-groups design, the most appropriate effect size is Cohen's *d*. As stated above, this is the difference in means divided by the standard deviation, i.e. 5/17 = 0.294 or about 0.3.
+
+(This is "small" by Cohen's definition; 0.2 = small, 0.5 = medium, 0.8 = large).
+
+:::
+:::
+
+We will first use the **pwr** package in R to estimate the required sample size. So first we need to load the package:
+
+```{r}
+library(pwr)
+```
+
+The function for a two-group, between-subjects *t*-test is `pwr.t.test()`. You give it every piece of information except one, and R calculates the one you leave out. The template below shows all of its arguments (`NULL` means "work this out for me"). Replace the values you know, and leave `NULL` for the thing you want to calculate.
+
+```{r}
+#| eval: false
+pwr.t.test(n = NULL,                  # sample size PER GROUP
+           d = NULL,                  # Cohen's d
+           sig.level = 0.05,          # alpha
+           power = NULL,              # power
+           type = "two.sample",       # or "one.sample" or "paired"
+           alternative = "two.sided") # or "greater" or "less"
+```
+
+
+**Q6. What values go into the arguments of `pwr.t.test()` to estimate the required sample size for the blood pressure study?**
+
+::: {.answer-box}
+<input type="text" class="answer-input" placeholder="Type your answer here...">
+<button class="reveal-btn" disabled>Show answer</button>
+
+::: {.answer}
+
+| What R needs to know | Argument | Value |
+|:--------------------------------------|:-------------|:--------------------------------------------------|
+| Effect size (Cohen's *d*) | `d` | 0.294 (= 5/17); see Q8 for what happens if we round it to 0.3 |
+| Significance level (alpha) | `sig.level` | 0.05 |
+| Power | `power` | 0.8 |
+| Type of test (two independent groups) | `type` | `"two.sample"` |
+| One- or two-tailed | `alternative` | `"two.sided"` (two tails) |
+| Sample size | `n` | Left out (or `NULL`): this is what R calculates. It is the number **per group**. |
+| Allocation ratio | (none) | `pwr.t.test()` assumes equal group sizes (ratio 1); we will see how to change this in Q9 |
+
+:::
+:::
+
+
+**Q7. Run the function. What sample size does R give, per group and in total? Do this twice: once with the exact effect size (5/17) and once with the rounded value *d* = 0.3. (Note that `pwr.t.test()` reports the sample size *per group*.)**
+
+::: {.answer-box}
+<input type="text" class="answer-input" placeholder="Type your answer here...">
+<button class="reveal-btn" disabled>Show answer</button>
+
+::: {.answer}
+
+```{r}
+library(pwr)
+
+# Smallest effect of interest: a 5 mm Hg difference, SD = 17 mm Hg
+d <- 5 / 17
+d
+
+res <- pwr.t.test(d = d,                    # Cohen's d
+                  sig.level = 0.05,         # alpha
+                  power = 0.80,             # target power
+                  type = "two.sample",      # two independent groups
+                  alternative = "two.sided")# two-tailed test
+res
+
+ceiling(res$n)   # always round UP to a whole number of participants per group
+```
+
+
+```{r}
+
+# The same calculation with the rounded effect size d = 0.3
+res_rounded <- pwr.t.test(d = 0.3, sig.level = 0.05, power = 0.80,
+                          type = "two.sample", alternative = "two.sided")
+ceiling(res_rounded$n)
+```
+
+R gives *n* = `r sprintf("%.1f", res$n)` per group for *d* = 0.294. We always round **up** to a whole participant, so `r ceiling(res$n)` per group and a total of `r 2 * ceiling(res$n)`. (If you gave the effect size as 0.3, *n* = `r sprintf("%.1f", res_rounded$n)`, so `r ceiling(res_rounded$n)` in each group and a total of `r 2 * ceiling(res_rounded$n)`.)
+
+
+:::
+:::
+
+
+**Q8. We now have two different estimates of the required group size (183 per group with *d* = 0.294, and 176 per group with *d* = 0.3). Why, and does it matter?**
+
+::: {.answer-box}
+<input type="text" class="answer-input" placeholder="Type your answer here...">
+<button class="reveal-btn" disabled>Show answer</button>
+
+::: {.answer}
+
+They are different because in one case we used an effect size of 0.3 and in the second case 0.294.
+
+Both our estimates were derived from approximate figures: 0.3 in the first case, and 5 and 17 in the second. So, neither is going to give us a number which is accurate to the nearest person.
+
+The difference isn't very important because these estimates are very similar. Importantly, both suggest that small group sizes would be inadequate for this study – or for any study using two groups and with a similar effect size.
+
+As Howell puts it, you should either be looking for large effects, or have large samples! (At least, for between-subjects effects.)
+
+:::
+:::
+
+
+We can also use the software GPower to calculate effect sizes for relative simple designs like this:
+
+Open G*Power.  The test family is t tests, the Statistical Test is Means: Difference between two independent means (two groups), and the type of power analysis is A Priori.
+
+When you have entered the parameters, hit the Calculate button (or Enter on your keyboard):
+
+
+![A screenshot of GPower configured for a priori sample size estimation for an independent samples t-test](images/GPower_indepTtest.png){width=75%}
+
+
+Actually, in the general population there are about twice as many people with whorls in their fingerprints as there are with no whorls. So if we recruit subjects at random, we would expect twice as many in one group as in the other. This ratio (2 in this case) is known as the **allocation ratio**.
+
+**Q9. Run the code below to find the total sample size needed if group 2 is twice as large as group 1 (an allocation ratio of 2), still using *d* = 0.294, 80% power and alpha = .05. (`pwr.t.test()` only handles equal groups, so we use `pwr.t2n.test()`, which takes the two group sizes separately, and try many values of `n1`.) What is the result, and how does it compare with Q7?**
+
+```{r}
+# pwr.t.test() assumes equal group sizes; pwr.t2n.test() takes n1 and n2.
+# Group 2 is twice as big as group 1 (n2 = 2 * n1), so we try many values of
+# n1 and keep the smallest one that reaches 80% power.
+n1 <- 2:500
+power_ratio2 <- pwr.t2n.test(n1 = n1, n2 = 2 * n1, d = d,
+                             sig.level = 0.05)$power
+n1_needed <- min(n1[power_ratio2 >= 0.80])
+c(n1 = n1_needed, n2 = 2 * n1_needed, total = 3 * n1_needed)
+```
+
+
+::: {.answer-box}
+<input type="text" class="answer-input" placeholder="Type your answer here...">
+<button class="reveal-btn" disabled>Show answer</button>
+
+::: {.answer}
+
+We now need `r n1_needed` participants in group 1 and `r 2 * n1_needed` in group 2, a total of `r 3 * n1_needed`, instead of `r 2 * ceiling(res$n)` with equal group sizes. Unequal sample sizes increase the total number of participants needed (not drastically at a ratio of 2:1, but worsening as the disparity increases), so it is useful to get equal sample sizes if possible.
+
+:::
+:::
+
+In Gpower, change the value in the Allocation Ratio box from 1 to 2 and recalculate the sample size. Does this agree with the numbers that **R** suggested.
+
+::: {.answer-box}
+<input type="text" class="answer-input" placeholder="Type your answer here...">
+<button class="reveal-btn" disabled>Show answer</button>
+
+::: {.answer}
+
+GPower, suggests groups of 137 and 275 so close but not exactly the same. Without digging into exactly how this is calculated it is hard to understand why there is a difference but if we run both methods with a effect size of 0.3 they agree that we need: 
+132 + 264 = 396 
+
+:::
+:::
+
+
+## SECTION C. CALCULATIONS USING OUR SAMPLE STUDY: ESTIMATING POWER FROM SAMPLE SIZE
+
+Suppose we were only able to recruit 75 participants per group for the blood pressure study. Let us estimate what power we would have.
+
+**Q10. Using the same function, calculate the power with 75 participants per group and an effect size (Cohen's *d*) of 0.294 (leave alpha at .05 and use a two-tailed test). Which argument do you now leave out? Is the resulting power satisfactory?**
+
+::: {.answer-box}
+<input type="text" class="answer-input" placeholder="Type your answer here...">
+<button class="reveal-btn" disabled>Show answer</button>
+
+::: {.answer}
+
+```{r}
+# Leave out 'power' (the thing we now want to know) and supply n instead
+pwr.t.test(n = 75, d = d, sig.level = 0.05,
+           type = "two.sample", alternative = "two.sided")
+```
+
+We now leave out `power` (R calculates whichever of `n`, `d`, `sig.level` and `power` is missing) and give `n = 75`. The power is `r sprintf("%.2f", pwr.t.test(n = 75, d = d, sig.level = 0.05, type = "two.sample")$power)`, i.e. about 43%. This is far from satisfactory – less than a 50% chance of detecting the effect that we hypothesise exists.
+
+:::
+:::
+
+We can also perform this form of power analysis in GPower. Switch the type of analysis to Post Hoc. (Leave alpha at .05 and tails at 2).
+
+**According to GPower, what is the power with a sample size of 75 per group and an effect size (Cohen’s d) of 0.294?** 
+
+::: {.answer-box}
+<input type="text" class="answer-input" placeholder="Type your answer here...">
+<button class="reveal-btn" disabled>Show answer</button>
+
+::: {.answer}
+
+43.2% so this agrees with **R**.
+
+:::
+:::
+
+**Some researchers calculate power *after* a study, using the effect size they observed in their own sample ("observed" or "post hoc" power). Suppose a colleague runs the blood pressure study with 75 per group, gets *p* = .30, and writes: "Observed power was only 18%, which explains the non-significant result." Why don't we like observed power? And how is the calculation you did in the previous section different?**
+
+
+::: {.answer-box}
+<input type="text" class="answer-input" placeholder="Type your answer here...">
+<button class="reveal-btn" disabled>Show answer</button>
+
+::: {.answer}
+
+*Observed* (or post hoc) power is calculated after a study, using the effect size observed in the sample. It is the chance of getting a significant result if we were to exactly replicate the study, including the sample sizes, *and* the effect size in the population were exactly the same as the observed effect size.
+
+We don't like it for two reasons. First, observed power is just another way of expressing the *p*-value: the larger the *p*-value, the lower the observed power, and a result with exactly *p* = .05 always has observed power of about 50% (see the table below). So it adds no new information, and it cannot "explain" a non-significant result; it just restates it. Second, the effect size observed in a sample is an imprecise estimate of the population effect size, so power calculated from it is unreliable. (It is also liable to be resorted to by people who got non-significant results, in the hope that readers will see it as some kind of excuse!)
+
+In the previous section the effect size was not taken from the data. It was the smallest effect we would care to detect (5 mm Hg), chosen in advance, so the calculation tells us whether the *design* is capable of detecting a meaningful effect. The sensitivity analysis in the next section is a better way of asking the same question once a study is finished.
+
+```{r}
+# "Observed power" is just a re-expression of the p-value. For 75 per group,
+# here is the Cohen's d that would give each p-value, and the power
+# calculated from that observed d.
+d_from_p <- function(p, n_per_group) {
+  qt(1 - p / 2, df = 2 * n_per_group - 2) * sqrt(2 / n_per_group)
+}
+
+p_values <- c(0.01, 0.05, 0.30, 0.70)
+obs_d <- d_from_p(p_values, n_per_group = 75)
+obs_power <- pwr.t.test(n = 75, d = obs_d, sig.level = 0.05,
+                        type = "two.sample")$power
+
+data.frame(p = p_values, observed_d = round(obs_d, 3),
+           observed_power = round(obs_power, 3))
+```
+
+:::
+:::
+
+
+## SECTION D. SENSITIVITY ANALYSIS, GRAPHS AND SIMULATIONS
+
+
+**Q12. Now leave out `d` instead (a sensitivity analysis). What is the smallest effect size (Cohen's *d*) that can be detected with 80% power using a sample size of 75 per group?**
+
+::: {.answer-box}
+<input type="text" class="answer-input" placeholder="Type your answer here...">
+<button class="reveal-btn" disabled>Show answer</button>
+
+::: {.answer}
+
+```{r}
+# Sensitivity analysis: leave out d and R gives the smallest d we could detect
+pwr.t.test(n = 75, power = 0.80, sig.level = 0.05,
+           type = "two.sample", alternative = "two.sided")
+```
+
+*d* = 0.46.
+
+So with groups of 75 in an independent-samples *t*-test, you can barely detect a medium effect size (*d* = 0.5) at 80% power.
+
+:::
+:::
+
+We can also perform this analysis in GPower by switching the *Type of Analysis* to *Sensitivity Analysis*. If you perform this you will see that GPower produces the same result as **R** does.
+
+
+To see how power changes with sample size, we can calculate the power for a range of sample sizes and plot the results. Run the code below. It plots power against *total* sample size, from 50 to 500 in steps of 50, for *d* = 0.294 and alpha = .05 (it needs the **ggplot2** package).
+
+```{r}
+#| fig-height: 4
+#| fig-width: 7
+#| fig-cap: "Power of a two-group t-test for d = 0.294, plotted against total sample size. The dashed line marks 80% power."
+library(ggplot2)
+
+# Power for TOTAL sample sizes 50 to 500 (pwr wants n PER GROUP: divide by 2)
+curve <- data.frame(total_n = seq(50, 500, by = 50))
+curve$power <- pwr.t.test(n = curve$total_n / 2, d = d, sig.level = 0.05,
+                          type = "two.sample")$power
+curve
+
+ggplot(curve, aes(x = total_n, y = power)) +
+  geom_hline(yintercept = 0.80, linetype = "dashed", colour = "grey50") +
+  geom_line(colour = "#0072B2", linewidth = 1) +
+  geom_point(colour = "#0072B2", size = 2.5) +
+  scale_x_continuous(breaks = seq(50, 500, by = 50)) +
+  scale_y_continuous(limits = c(0, 1)) +
+  labs(x = "Total sample size", y = "Power",
+       title = "Power for d = 0.294 (two-group t-test, alpha = .05)") +
+  theme_minimal(base_size = 12)
+```
+
+**What do the graph and table show as the power with a sample size of 75 per group?**
+
+::: {.answer-box}
+<input type="text" class="answer-input" placeholder="Type your answer here...">
+<button class="reveal-btn" disabled>Show answer</button>
+
+::: {.answer}
+
+Beware – 75 per group means a total sample size of 150 (the graph's x-axis is the *total*, whereas `pwr.t.test()` uses the number *per group*). The power is about `r sprintf("%.2f", curve$power[curve$total_n == 150])`, matching the answer we saw previously.
+
+:::
+:::
+
+In GPower, click on the button at the bottom (X-Y plot for a range of values).  In the dialogue box that comes up, enter the following.
+
+•	Plot (on y axis):  Power \ 
+
+•	As a function of:  Total sample size; from 50 in steps of 50 through to 500 \ 
+
+•	Plot: 1 graph(s); interpolating points \ 
+
+•	With:  Effect size d at 0.294 \ 
+
+•	And α err prob [i.e. alpha rate] at 0.05 \ 
+
+Click on Draw Plot.
+
+![A screenshot of GPower configured for a priori sample size estimation for an independent samples t-test](images/GPower_XYplot.png){width=75%}
+
+We can see that both pieces of software agree.
+
+
+
+A researcher decides to do some simulations of the blood pressure study on a computer. She creates 75 values of blood pressure for imaginary participants with whorls; in other words, the values are drawn at random from a variable with a mean of 144 and a standard deviation of 17. Then she creates 75 values of blood pressure for imaginary participants without whorls; in other words, drawn at random from a variable with a mean of 149 and a standard deviation of 17. (So the difference she uses between the means is 5, exactly the minimum difference the researchers would want to be able to detect, and the standard deviation is 17, just as they assumed.) Then she carries out a two-tailed *t*-test (with alpha = .05) to see if there is a significant difference between the two groups.
+
+**What is the chance that she will get a significant result?**
+
+::: {.answer-box}
+<input type="text" class="answer-input" placeholder="Type your answer here...">
+<button class="reveal-btn" disabled>Show answer</button>
+
+::: {.answer}
+
+That is exactly what we mean by power. We have just calculated the power for this situation, which is 0.43. So, her chance of getting a significant result is 0.43, i.e. 43%.
+
+:::
+:::
+
+
+She then repeats exactly the same procedure 100 times, so that she has 100 *t*-test results.
+
+**Approximately how many significant results will she get? Why?**
+
+::: {.answer-box}
+<input type="text" class="answer-input" placeholder="Type your answer here...">
+<button class="reveal-btn" disabled>Show answer</button>
+
+::: {.answer}
+
+She will get about 43. The chance each time was 0.43 and she did it 100 times. So, the expected number (but obviously not the exact number) of significant results is 0.43 × 100 = 43.
+
+
+
+:::
+:::
+
+
+Now she repeats the same procedure with total sample sizes ranging from 50 to 500.  She plots her results on a graph: total sample size on the x-axis, and the number of significant results on the y-axis.
+
+**Q16. What would her graph look like?**
+
+::: {.answer-box}
+<input type="text" class="answer-input" placeholder="Type your answer here...">
+<button class="reveal-btn" disabled>Show answer</button>
+
+::: {.answer}
+
+It would look rather like the graph you created in R. The important differences are:
+
+- In the same way that she would probably not get exactly 43 significant results with a sample size of 150, all of her results would be likely to be a little way away from the perfect theoretical line.
+- The y-axis would be labelled "Number of significant results" and would range from 0–100, not 0–1.
+
+:::
+:::
+
+Now check your answers by running the simulation yourself. The first chunk simulates the study of 75 people per group once, and then repeats it 100 times. The second repeats the whole procedure for total sample sizes from 50 to 500 and compares the results with the exact curve from Q13 (dashed line). Your numbers will differ from ours, because the data are random.
+
+```{r}
+set.seed(2026)
+
+# One imaginary study of the blood pressure experiment
+one_study <- function(n_per_group) {
+  whorls    <- rnorm(n_per_group, mean = 144, sd = 17)  # people with whorls
+  no_whorls <- rnorm(n_per_group, mean = 149, sd = 17)  # people without
+  t.test(whorls, no_whorls, var.equal = TRUE)$p.value < 0.05  # TRUE = significant
+}
+
+one_study(75)                            # a single study: TRUE or FALSE
+
+results <- replicate(100, one_study(75)) # repeat the study 100 times
+sum(results)                             # how many were significant?
+```
+
+In our run, `r sum(results)` of the 100 studies were significant, compared with the expected 43. Any difference is just chance: with a probability of 0.43 and 100 repeats, the count has a standard deviation of about 5, so anything from roughly 33 to 53 would not be surprising.
+
+```{r}
+#| fig-height: 4
+#| fig-width: 7
+#| fig-cap: "Simulated power (points: number of significant results out of 100 simulated studies) and exact power (dashed line) against total sample size."
+sizes <- seq(50, 500, by = 50)     # total sample sizes, as in Q13
+
+n_sig <- sapply(sizes, function(total) {
+  sum(replicate(100, one_study(total / 2)))
+})
+
+sim_curve <- data.frame(total_n = sizes, n_significant = n_sig)
+sim_curve
+
+ggplot(sim_curve, aes(x = total_n, y = n_significant)) +
+  geom_line(data = curve, aes(y = power * 100),     # exact curve from Q13
+            linetype = "dashed", colour = "grey40") +
+  geom_point(colour = "#E69F00", size = 3) +
+  scale_x_continuous(breaks = seq(50, 500, by = 50)) +
+  scale_y_continuous(limits = c(0, 100)) +
+  labs(x = "Total sample size",
+       y = "Number of significant results (out of 100)",
+       title = "Simulated power (points) and exact power (dashed line)") +
+  theme_minimal(base_size = 12)
+```
+
+
+The simulated points follow the exact curve, but scatter around it, because each point is based on only 100 simulated studies. The scatter can be large enough that the number of significant results occasionally goes *down* when the sample size goes up. Look at your own table to see whether that happened in your run.
+
+## SECTION E. CHANGING THE PARAMETERS OF A t-TEST
+
+To see what changes power, it helps to *see* the diagram from Section A change as we alter the study. To do this we will use a function called `power_diagram()`. It draws the same kind of diagram as in Section A (for a one-sample *t*-test, i.e. testing whether a sample mean differs from a known population mean; the logic is identical for the two-group test) and works out the power for you.
+
+You do not need to understand how the function works inside. Click the "Show the power_diagram() code" bar below to reveal the code, then copy it into your script and run it. (It defines the function, so nothing will appear until you use it.)
+
+If you download the function from the VLE to use on your own computer, make sure it is in the same folder as the rest of your code. Open it in RStudio and then in the top right of the script press the 'Source' button. Doing this makes it available to be called by name on the command line. 
+
+```{r}
+#| label: power-diagram-function
+#| code-fold: true
+#| code-summary: "Show the power_diagram() code"
+# power_diagram(): draw the power diagram for a ONE-SAMPLE t-test
+# (an R replacement for the Howell / Griffiths Excel demo).
+library(ggplot2)
+
+power_diagram <- function(pop_mean = 100,  # mean under the null hypothesis (H0)
+                          sd       = 15,   # presumed standard deviation of the variable
+                          h1_mean  = 105,  # mean under the alternative hypothesis (H1)
+                          n        = 25,   # sample size
+                          alpha    = 0.05, # significance level
+                          tails    = 2,    # 1 or 2 tailed test
+                          plot     = TRUE) # FALSE = just calculate, no diagram
+{
+  if (alpha <= 0 || alpha >= 1) stop("alpha must be between 0 and 1")
+  if (!tails %in% c(1, 2))      stop("tails must be 1 or 2")
+
+  se   <- sd / sqrt(n)              # standard error of the mean
+  df   <- n - 1
+  d    <- (h1_mean - pop_mean) / sd # Cohen's d
+  ncp  <- d * sqrt(n)               # where the H1 curve is centred (on the t scale)
+  dir  <- if (d >= 0) 1 else -1     # a one-tailed test looks in the direction of H1
+  tcrit <- if (tails == 2) qt(1 - alpha / 2, df) else qt(1 - alpha, df)
+
+  # Probability of landing in the rejection region(s) when H1 is true = power
+  if (tails == 2) {
+    power <- pt(tcrit, df, ncp, lower.tail = FALSE) + pt(-tcrit, df, ncp)
+  } else if (dir == 1) {
+    power <- pt(tcrit, df, ncp, lower.tail = FALSE)
+  } else {
+    power <- pt(-tcrit, df, ncp)
+  }
+
+  crit_scores <- if (tails == 2) pop_mean + c(-1, 1) * tcrit * se
+                 else pop_mean + dir * tcrit * se
+
+  if (plot) {
+    t <- sort(unique(c(seq(min(-4, ncp - 4), max(4, ncp + 4), length.out = 800),
+                       -tcrit, tcrit)))
+    dat <- data.frame(t = t, h0 = dt(t, df), h1 = dt(t, df, ncp))
+    pieces <- list(left = dat$t <= -tcrit,
+                   mid  = dat$t >= -tcrit & dat$t <= tcrit,
+                   right = dat$t >= tcrit)
+    reject <- if (tails == 2) c("left", "right") else if (dir == 1) "right" else "left"
+    fills <- do.call(rbind, lapply(names(pieces), function(p) {
+      sub <- dat[pieces[[p]], ]
+      if (p %in% reject) {
+        rbind(data.frame(t = sub$t, y = sub$h0, region = "Type I error (alpha)", piece = p),
+              data.frame(t = sub$t, y = sub$h1, region = "Power", piece = p))
+      } else {
+        data.frame(t = sub$t, y = sub$h1, region = "Type II error (beta)", piece = p)
+      }
+    }))
+    # draw Type I error last so it sits on top of the (larger) power area
+    fills$region <- factor(fills$region,
+                           levels = c("Power", "Type II error (beta)", "Type I error (alpha)"))
+    fills <- fills[order(fills$region), ]
+    vlines <- if (tails == 2) c(-tcrit, tcrit) else dir * tcrit
+
+    p <- ggplot() +
+      geom_ribbon(data = fills, aes(x = t, ymin = 0, ymax = y, fill = region,
+                                    group = interaction(region, piece)),
+                  alpha = 0.45) +
+      geom_line(data = dat, aes(x = t, y = h0, colour = "H0"), linewidth = 1) +
+      geom_line(data = dat, aes(x = t, y = h1, colour = "H1"), linewidth = 1) +
+      geom_vline(xintercept = vlines, linetype = "dashed", colour = "grey30") +
+      scale_fill_manual(values = c("Power" = "#0072B2",
+                                   "Type II error (beta)" = "#E69F00",
+                                   "Type I error (alpha)" = "#B2182B"),
+                        breaks = c("Type I error (alpha)", "Power", "Type II error (beta)"),
+                        name = NULL) +
+      scale_colour_manual(values = c("H0" = "#B2182B", "H1" = "#0072B2"),
+                          labels = c("H0" = "Distribution under H0",
+                                     "H1" = "Distribution under H1"),
+                          name = NULL) +
+      scale_x_continuous(name = "t statistic",
+                         sec.axis = sec_axis(~ pop_mean + . * se, name = "Sample mean")) +
+      labs(y = "Density",
+           title = sprintf("Power = %.3f   (Type II error = %.3f, alpha = %s)",
+                           power, 1 - power, format(alpha)),
+           subtitle = sprintf(
+             "Cohen's d = %.2f | critical sample mean%s = %s | n = %d, SD = %s, %d-tailed",
+             d, if (tails == 2) "s" else "",
+             paste(sprintf("%.1f", crit_scores), collapse = " and "), n, format(sd), tails)) +
+      theme_minimal(base_size = 12) +
+      theme(legend.position = "bottom", legend.box = "vertical",
+            legend.spacing.y = unit(0, "pt"), axis.text.y = element_blank(),
+            panel.grid.minor = element_blank(), panel.grid.major.y = element_blank())
+    print(p)
+  }
+  invisible(power)
+}
+```
+
+Using the function means giving it values for the arguments below (the defaults are shown, so `power_diagram()` with nothing in the brackets uses them all):
+
+| Argument | Meaning | Default |
+|:---------|:------------------------------------------------|:---------|
+| `pop_mean` | Population mean, i.e. the mean under the null hypothesis ($\mu_0$) | 100 |
+| `sd` | Presumed standard deviation of the variable | 15 |
+| `h1_mean` | The mean under the alternative hypothesis ($\mu_1$) | 105 |
+| `n` | Sample size | 25 |
+| `alpha` | Significance level | 0.05 |
+| `tails` | One-tailed (1) or two-tailed (2) test | 2 |
+
+Run it with the default values:
+
+```{r}
+#| label: power-diagram-default
+#| fig-height: 5
+#| fig-width: 7
+#| fig-cap: "Power diagram for the default values: population mean 100, SD 15, H1 mean 105, n = 25, alpha = .05, two-tailed. The red curve is the distribution under H0, the blue curve the distribution under H1. The dashed lines are the critical values."
+power_diagram()
+```
+
+
+Compare the diagram with the one in Section A. Identify the areas you labelled in the first question: the Type I error rate (alpha), power and the Type II error rate (the sizes of these are given at the top of the plot). The top axis shows the *sample mean* (the scale used in Section A); the bottom axis shows the same thing as a *t* statistic.
+
+You can then simulate different settings like this:
+```{r}
+power_diagram(h1_mean = 100)
+```
+
+**If you change the following, will power increase or decrease? Why? Verify your answers by running `power_diagram()` with the relevant argument changed (for example, `power_diagram(h1_mean = 110)` for the first one) and comparing the power with the default value above.**
+
+| | Does power increase, decrease, or stay the same? | Why? |
+|:-----------------------------------|:-------------|:-------------------------------------------|
+| 1. Increase the mean under the alternative hypothesis (`h1_mean`) | | |
+| 2. The original variable has a smaller standard deviation (`sd`) | | |
+| 3. Change from a two-tailed test to one-tailed (`tails`) | | |
+| 4. Increase the sample size (`n`) | | |
+| 5. Reduce alpha, e.g. from .05 to .01 (`alpha`) | | |
+
+::: {.answer-box}
+<input type="text" class="answer-input" placeholder="Type your answer here...">
+<button class="reveal-btn" disabled>Show answer</button>
+
+::: {.answer}
+
+| | Does power increase, decrease, or stay the same? | Why? |
+|:-----------------------------------|:-------------|:-------------------------------------------|
+| 1. Increase the mean under the alternative hypothesis | Increases | Hypothesised effect size (Cohen's *d*) increases (so is easier to detect) |
+| 2. The original variable has a smaller standard deviation | Increases | Hypothesised effect size (Cohen's *d*) increases |
+| 3. Change from a two-tailed test to one-tailed | Increases | Critical value moves to the left, so more of the *H*~1~ curve is to the right of it |
+| 4. Increase the sample size | Increases | Standard Error of the mean decreases, making the sampling distributions thinner, so critical value moves to the left |
+| 5. Reduce alpha, e.g. from .05 to .01 | Decreases | Critical value moves to the right, so less of the *H*~1~ curve is to the right of it |
+
+You can check the power values without drawing the diagrams by adding `plot = FALSE`, which makes the function return just the power:
+
+```{r}
+#| label: q17-check
+data.frame(
+  change = c("Default (no change)",
+             "1. h1_mean = 110",
+             "2. sd = 10",
+             "3. tails = 1",
+             "4. n = 50",
+             "5. alpha = 0.01"),
+  power = round(c(power_diagram(plot = FALSE),
+                  power_diagram(h1_mean = 110, plot = FALSE),
+                  power_diagram(sd = 10, plot = FALSE),
+                  power_diagram(tails = 1, plot = FALSE),
+                  power_diagram(n = 50, plot = FALSE),
+                  power_diagram(alpha = 0.01, plot = FALSE)), 3)
+)
+```
+
+Powers 1–4 are larger than the default and power 5 is smaller, in line with the table. (Because the function uses the exact *t* distribution these values agree with `pwr.t.test(..., type = "one.sample")`; for example `pwr.t.test(n = 25, d = 5/15, sig.level = 0.05, type = "one.sample")`.)
+
+:::
+:::
+
+## SECTION F. MORE PRACTICE IN R (CORRELATIONS)
+
+The R function for the power of a correlation is `pwr.r.test()`. It works like `pwr.t.test()`: give it everything except the one thing you want to calculate. Note that `n` is the **total** number of participants here (there are no separate groups).
+
+**A researcher intends to recruit participants for a study which she will analyse with a two-tailed correlation and a conventional alpha level (*p* = .05). She expects the correlation to be 0.5 and she requires power of .80. What sample size does she need?**
+
+::: {.answer-box}
+<input type="text" class="answer-input" placeholder="Type your answer here...">
+<button class="reveal-btn" disabled>Show answer</button>
+
+::: {.answer}
+
+```{r}
+# pwr.r.test(): n is the TOTAL number of participants
+q18 <- pwr.r.test(r = 0.5, sig.level = 0.05, power = 0.80,
+                  alternative = "two.sided")
+q18
+```
+
+`r ceiling(q18$n)` (R gives *n* = `r sprintf("%.1f", q18$n)`, which we round up).
+
+:::
+:::
+
+We can also perform this in GPower. Enter the appropriate values in GPower, the Test Family is Exact and the Statistical Test is Correlation: Bivariate Normal Model (the bottom value is the correlation under the null hypothesis, so keep the default value of 0). 
+
+
+**What sample size does GPower suggest she needs?**
+
+::: {.answer-box}
+<input type="text" class="answer-input" placeholder="Type your answer here...">
+<button class="reveal-btn" disabled>Show answer</button>
+
+::: {.answer}
+
+It gives us the same number of 29 after rounding up.
+
+
+:::
+:::
+
+
+**How does the required sample size change if the researcher requires power of 95%?**
+
+::: {.answer-box}
+<input type="text" class="answer-input" placeholder="Type your answer here...">
+<button class="reveal-btn" disabled>Show answer</button>
+
+::: {.answer}
+
+```{r}
+#| label: q19-corr-95
+q19 <- pwr.r.test(r = 0.5, sig.level = 0.05, power = 0.95,
+                  alternative = "two.sided")
+q19
+```
+
+It is now `r ceiling(q19$n)` (`r sprintf("%.1f", q19$n)` rounded up).
+
+:::
+:::
+
+These analyses hopefully give you some food for thought when thinking about the types of sample sizes that are needed for detecting different correlations (depending on your preferred power).
+
+
+## SECTION G. R OR GPOWER
+
+Why bother with R for power? GPower is a perfectly good tool for simple designs, such as a t-test, a correlation or a one-way ANOVA, and you will probably use it for these. But GPower can only calculate power for the designs that someone has built into its menus. Real studies often don't fit those menus. A mixed ANOVA with several time points, a multilevel model with participants nested in groups, or a study where you expect missing data or unequal group sizes all fall outside what GPower offers, or it only gives a rough approximation. In R, you can instead simulate the study: generate fake data with the structure, effect sizes and variability you expect, run the exact analysis you plan to use, and repeat this many times. The proportion of simulated studies that give a significant result is your power. This is the same logic as the simulation in Section D, where we repeated the blood pressure study 100 times and the percentage of significant results matched the power from pwr. It also makes your assumptions explicit, because you have to say how big the effects are and how much the data vary. The code is also a record of exactly how you arrived at your sample size, which you can share, check and adapt. In this week's homework you will use this approach to estimate the power of a mixed ANOVA and a mixed model, where no simple formula or GPower setting exists. Think of Section D as the practice run for that.
