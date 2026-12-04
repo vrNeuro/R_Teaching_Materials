@@ -1,0 +1,630 @@
+---
+title: "PS71020_Unit10_Homework"
+subtitle: "Statistical Power"
+format:
+  html:
+    toc: true
+    toc-depth: 2
+    number-sections: false
+    theme: cosmo
+    css: worksheet.css
+---
+
+
+### Learning Outcomes: \
+
+1 - Conduct an *a priori* power analysis for a correlation in R & GPower  \
+
+2 - Conduct power analyses for a multiple regression and for a hierarchical regression step in R & GPower \
+
+3 - Estimate power for a mixed ANOVA by simulation & GPower \
+
+4 - Estimate power for a mixed model by simulation, including the effect of participant dropout \
+
+5 - Justify a sample size in a short written summary \
+
+
+### Materials Used:
+
+We will use the packages **pwr**, **MASS**, **lme4** and **lmerTest**. These are already installed on the RStudio Server but if you are working on your own laptop you may need to install them.
+
+Try to answer the questions in your own words. Model answers will be available on the VLE page after one week. Check your responses against the model answers. Direct any queries to the respective lecturer for the week.
+
+We will also use a free piece of software called GPower, you can find and download it here [GPower Web Page](https://www.psychologie.hhu.de/arbeitsgruppen/allgemeine-psychologie-und-arbeitspsychologie/gpower).
+
+If you are using the lab computer please download the windows zip file from the website, unzip it and run the application from in there. The GPower installation on the lab PCs is not working correctly at the moment.
+
+Also, not that for some of the simulations in this form of analysis they can take a little bit of time to run, particularly if working on the departmental RStudio Server. They have been calculated in the generation of this document but if you run them yourselves be prepared to be patient.
+## CREATE A NEW PROJECT
+
+There is no data file to download this week, because we will be calculating power rather than analysing data. Do create a new script in your project folder so you can copy the lines of code needed to run these analyses yourself using just that script.
+
+Now let's load the packages that we will need for this homework.
+
+```{r}
+library(pwr)       # power for correlations and regressions
+library(MASS)      # mvrnorm() simulates scores that are correlated
+library(lme4)      # mixed models
+library(lmerTest)  # adds p-values to lmer() output
+```
+
+
+
+Imagine a scenario where you are attempting to examine the correlation between the personality trait of extraversion and satisfaction with life using self-report questionnaire measures of each construct. A colleague has suggested you undertake an *a priori* power analysis as part of your planning for the study.
+
+## SECTION A. A PRIORI POWER FOR A CORRELATION
+
+**What is the typical purpose for conducting an *a priori* power analysis, and why is it an important undertaking in nearly all circumstances when planning a study?**
+
+::: {.answer-box}
+<input type="text" class="answer-input" placeholder="Type your answer here...">
+<button class="reveal-btn" disabled>Show answer</button>
+
+::: {.answer}
+
+We conduct an *a priori* power analysis to determine the sample size required to achieve a target level of power in our study (typically, we look to target at least 80% power). It is important to conduct an *a priori* power analysis in most cases to ensure we have an adequate level of power to avoid making Type II errors, i.e. failing to reject a false null hypothesis.
+
+:::
+:::
+
+**As part of the *a priori* power analysis, we would need to provide an estimate of the effect size we anticipate in the study. Which specific effect size measure would we use here? How might we derive an estimate of the magnitude of the effect size in this case? What other considerations should we bear in mind when using an estimate of effect size to conduct an *a priori* power analysis?**
+
+::: {.answer-box}
+<input type="text" class="answer-input" placeholder="Type your answer here...">
+<button class="reveal-btn" disabled>Show answer</button>
+
+::: {.answer}
+
+In this case, the researchers are examining the correlation between extraversion and life satisfaction, so our measure of effect size is simply Pearson's *r*. To derive an estimate of effect size for use in the power analysis, we should look in the previous research literature. In this specific case, looking at meta-analyses would be useful; there have been several meta-analyses on this relationship in the previous literature, so that would be the best move here. We should generally try to be a little conservative in our estimate of effect size, that is, estimate an effect size on the smaller side of things, to help ensure our study is more likely to be over-, rather than, under-powered.
+
+:::
+:::
+
+
+**Assuming we were targeting 80% power for the study, and using a medium effect size according to the rules of thumb provided by Cohen, a two-tailed test and an alpha level of 0.05, what is the minimum sample size we should seek?**
+
+HINT: use `pwr.r.test()` from the **pwr** package. Give it `r`, `sig.level` and `power`, and leave out `n`, which is what R calculates. Here `n` is the **total** sample size. Always round the answer **up**.
+
+::: {.answer-box}
+<input type="text" class="answer-input" placeholder="Type your answer here...">
+<button class="reveal-btn" disabled>Show answer</button>
+
+::: {.answer}
+
+According to the rules of thumb provided by Cohen, a medium effect size for Pearson's *r* would be 0.30.
+
+```{r}
+#| label: q3-corr-80
+res <- pwr.r.test(r = 0.3, sig.level = 0.05, power = 0.80,
+                  alternative = "two.sided")
+res
+ceiling(res$n)    # always round UP
+```
+
+R gives *n* = `r sprintf("%.2f", res$n)`, which we round up to a minimum sample size of `r ceiling(res$n)`.
+
+:::
+:::
+
+
+**If instead you decided to use a more conservative value of alpha at 0.01, what sample size would you then need?**
+
+::: {.answer-box}
+<input type="text" class="answer-input" placeholder="Type your answer here...">
+<button class="reveal-btn" disabled>Show answer</button>
+
+::: {.answer}
+
+```{r}
+#| label: q4-corr-alpha01
+res <- pwr.r.test(r = 0.3, sig.level = 0.01, power = 0.80,
+                  alternative = "two.sided")
+res
+ceiling(res$n)
+```
+
+All other things being equal, if you use a more conservative alpha value, your sample size requirement will increase. In this case, we would need a minimum sample of `r ceiling(res$n)` (*n* = `r sprintf("%.1f", res$n)`, rounded up) to achieve 80% power.
+
+:::
+:::
+
+**The figure below was shown at the end of the lecture on power analysis. What does it show, and why might it be seen as concerning for researchers in psychology and other behavioural sciences?**
+
+![Statistical power of studies in the behavioural sciences, from reviews published over time.](images/power_over_time.png){width=75%}
+
+::: {.answer-box}
+<input type="text" class="answer-input" placeholder="Type your answer here...">
+<button class="reveal-btn" disabled>Show answer</button>
+
+::: {.answer}
+
+The figure above is a summary of meta-analyses over a lengthy period of time that have examined the typical power to detect small effect sizes found in studies in the behavioural sciences. There are two concerning points to note from this figure. The first is the relatively low levels of power found in the reviews of these studies. The proliferation of under-powered studies in the published literature suggests the widespread use of questionable research practices, and implies a substantial 'file drawer' problem in research. These contribute to the so-called replication crisis in psychology and other disciplines. The other issue is that there is no evidence the situation has improved over time, despite the admonitions of Cohen and others across this period, and despite greater awareness of the issue and the widespread availability of free software to calculate power in recent times.
+
+:::
+:::
+
+
+## PART B. POWER FOR A MULTIPLE REGRESSION
+
+You now plan a follow-up study to predict life satisfaction from four predictors: extraversion, neuroticism, social support and age. For multiple regression the function is `pwr.f2.test()`. It uses `u` (numerator degrees of freedom: the number of predictors being tested), `v` (denominator degrees of freedom, *v* = *N* − *k* − 1, where *k* is the number of predictors in the model), the effect size `f2` (Cohen's *f*²), `sig.level` and `power`. As before, leave out the one you want R to calculate. To find the sample size, leave out `v` and then work out *N* = *v* + *k* + 1.
+
+```{r}
+#| label: pwr-f2-template
+#| eval: false
+pwr.f2.test(u = NULL,          # numerator df: predictors being tested
+            v = NULL,          # denominator df: N - k - 1
+            f2 = NULL,         # Cohen's f-squared
+            sig.level = 0.05,  # alpha
+            power = NULL)      # power
+```
+
+
+**Previous research suggests that the four predictors together explain about 13% of the variance in life satisfaction (*R*² = .13). The effect size used by `pwr.f2.test()` is Cohen's *f*² = *R*² / (1 − *R*²). What is *f*² here, and is it small, medium or large by Cohen's rules of thumb (small = .02, medium = .15, large = .35)?**
+
+::: {.answer-box}
+<input type="text" class="answer-input" placeholder="Type your answer here...">
+<button class="reveal-btn" disabled>Show answer</button>
+
+::: {.answer}
+
+```{r}
+#| label: q6-effect-size
+r2_full <- 0.13                       # expected R-squared (four predictors)
+f2_full <- r2_full / (1 - r2_full)    # Cohen's f-squared
+f2_full
+```
+
+*f*² = .13 / (1 − .13) = .13 / .87 = `r sprintf("%.3f", f2_full)`, or about 0.15. This is a medium effect.
+
+:::
+:::
+
+
+**How many participants are needed to detect the overall model with 80% power (alpha = .05)?**
+
+::: {.answer-box}
+<input type="text" class="answer-input" placeholder="Type your answer here...">
+<button class="reveal-btn" disabled>Show answer</button>
+
+::: {.answer}
+
+```{r}
+#| label: q7-regression-n
+k <- 4                                # number of predictors in the model
+res <- pwr.f2.test(u = k,             # u = numerator df = number of predictors
+                   f2 = f2_full,
+                   sig.level = 0.05,
+                   power = 0.80)      # v (denominator df) is left out, so
+                                      # R calculates it
+res
+N <- ceiling(res$v) + k + 1           # v = N - k - 1, so N = v + k + 1
+N
+```
+
+With *u* = 4, R gives *v* = `r sprintf("%.2f", res$v)`, which we round up to `r ceiling(res$v)`. Then *N* = *v* + *k* + 1 = `r ceiling(res$v)` + 4 + 1 = `r N` participants.
+
+:::
+:::
+
+We can also use GPower to calculate this and receive the same answer:
+
+![GPower Regression power analysis with 4 predictors.](images/GPower_Regression.png){width=75%}
+
+
+The study will be analysed with a hierarchical regression. Step 1 contains age and social support (*R*² = .06). Step 2 adds extraversion and neuroticism, and the model *R*² is expected to rise to .13. 
+
+**(a) Calculate *f*² for the change in *R*², using *f*² = (*R*²~full~ − *R*²~step 1~) / (1 − *R*²~full~). (b) How many participants are needed to detect this step with 80% power? (Hint: `u` is now the number of predictors *added* at step 2, but *k* in *v* = *N* − *k* − 1 is still the number of predictors in the *full* model.) (c) Why is this larger than your answer to the last question?**
+
+::: {.answer-box}
+<input type="text" class="answer-input" placeholder="Type your answer here...">
+<button class="reveal-btn" disabled>Show answer</button>
+
+::: {.answer}
+
+```{r}
+
+r2_step1 <- 0.06                         # step 1: age and social support
+f2_step  <- (r2_full - r2_step1) / (1 - r2_full)   # f-squared for the change
+f2_step
+
+res_step <- pwr.f2.test(u = 2,           # u = predictors ADDED at step 2
+                        f2 = f2_step, sig.level = 0.05, power = 0.80)
+res_step
+N_step <- ceiling(res_step$v) + 4 + 1    # N = v + (predictors in full model) + 1
+N_step
+```
+
+(a) *f*² = (.13 − .06) / (1 − .13) = .07 / .87 = `r sprintf("%.3f", f2_step)`.
+
+(b) With *u* = 2, R gives *v* = `r sprintf("%.1f", res_step$v)`, which we round up to `r ceiling(res_step$v)`. Then *N* = `r ceiling(res_step$v)` + 4 + 1 = `r N_step` participants.
+
+(c) The effect we are now testing (the increase in *R*² from .06 to .13) is smaller than the whole-model effect (*f*² = .08 compared with .15), and smaller effects need larger samples. The sample size should be based on the test that matters most for the research question. If that is the hierarchical step, we need at least `r N_step` participants, not `r N`.
+
+:::
+:::
+
+
+We can also use GPower to calculate the sample size for a hierarchical regression by changing the Statistical Test to check for R^2^ Increase. Here the answer is 124 as a sample size so not quite identical but very close.
+
+![GPower Hierarchical Regression power analysis with 2 steps predictors.](images/GPower_2stepRegression.png){width=75%}
+
+## PART C. POWER FOR A MIXED ANOVA, BY SIMULATION
+
+
+For simple designs, like the correlation and regression above, there are formulae for power. For more complex designs, such as mixed ANOVAs, power depends on many more things (the means in every cell, the standard deviations and the correlations between repeated measures), so it is often easier to estimate power by **simulation**. This is the idea you met in the lab: (1) simulate data from a population in which the effect you want to detect really exists; (2) analyse the simulated data exactly as you will analyse the real data; (3) repeat this many times. Power is the proportion of simulated studies in which the effect is significant.
+
+**Scenario.** A researcher plans a four-week gratitude-journalling intervention. Life satisfaction (scored 5–35) is measured before and after the four weeks in an intervention group and in a waiting-list control group. The researcher expects the control group not to change (mean of 24 before and after) and the intervention group to improve from 24 to 26.5 (a 2.5-point gain). The standard deviation of life satisfaction is expected to be 6 at both time points, and the correlation between a person's before and after scores to be .6. The analysis is a 2 (group: control, intervention; between subjects) × 2 (time: pre, post; within subjects) mixed ANOVA, and the effect of interest is the group × time interaction.
+
+Run the code below in R. The first function (`simulate_study()`) simulates one study; the second (`p_interaction()`) runs the mixed ANOVA on a simulated study and extracts the *p*-value for the interaction; the third (`sim_power()`) repeats this `nsim` times and returns the proportion of significant results, which is the estimated power.
+
+
+```{r}
+#| cache: true
+# Simulate ONE study. Returns long-format data (one row per person per time).
+simulate_study <- function(n_per_group,
+                           mean_pre   = c(24, 24),    # control, intervention
+                           mean_post  = c(24, 26.5),  # control, intervention
+                           sd         = 6,            # SD at each time point
+                           r_pre_post = 0.6) {        # pre-post correlation
+  # covariance matrix of the (pre, post) scores
+  Sigma <- matrix(c(sd^2,              r_pre_post * sd^2,
+                    r_pre_post * sd^2, sd^2), nrow = 2)
+  control      <- mvrnorm(n_per_group, mu = c(mean_pre[1], mean_post[1]),
+                          Sigma = Sigma)
+  intervention <- mvrnorm(n_per_group, mu = c(mean_pre[2], mean_post[2]),
+                          Sigma = Sigma)
+  n_total <- 2 * n_per_group
+  data.frame(
+    id    = factor(rep(1:n_total, times = 2)),
+    group = factor(rep(rep(c("control", "intervention"), each = n_per_group),
+                       times = 2)),
+    time  = factor(rep(c("pre", "post"), each = n_total),
+                   levels = c("pre", "post")),
+    y     = c(control[, 1], intervention[, 1], control[, 2], intervention[, 2]))
+}
+
+# Mixed ANOVA on one simulated study; returns the p-value of the
+# group x time interaction
+p_interaction <- function(...) {
+  dat <- simulate_study(...)
+  fit <- aov(y ~ group * time + Error(id / time), data = dat)
+  tab <- summary(fit)[["Error: id:time"]][[1]]
+  tab[grepl("group:time", rownames(tab)), "Pr(>F)"]
+}
+
+# Power = proportion of simulated studies with a significant interaction
+sim_power <- function(n_per_group, nsim = 1000, ...) {
+  p <- sapply(1:nsim,
+              function(i) p_interaction(n_per_group = n_per_group, ...))
+  mean(p < 0.05)
+}
+```
+
+**Apart from the sample size, what information did the researcher have to specify in order to simulate a study? Where could each piece of information come from in a real project?**
+
+::: {.answer-box}
+<input type="text" class="answer-input" placeholder="Type your answer here...">
+<button class="reveal-btn" disabled>Show answer</button>
+
+::: {.answer}
+
+We had to specify the mean life satisfaction of each group at each time point (four means: both groups start at 24, the control group stays at 24 and the intervention group rises to 26.5), the standard deviation of the scores (6), and the correlation between a person's pre and post scores (.6). We also choose alpha (.05) and the number of simulated studies (`nsim`). The effect of interest is the group × time interaction, i.e. the difference between the groups in how much they change (here 2.5 points). In a real project these values would come from previous research using the same measure (typical means, standard deviations and test–retest correlations) and from the smallest improvement that would be practically meaningful.
+
+:::
+:::
+
+**Run the code below, which simulates and analyses a single study with 40 participants per group. Which row of the ANOVA table tests whether the intervention group changed more than the control group, and was it significant in this one simulated study?**
+
+
+```{r}
+set.seed(1)
+dat <- simulate_study(n_per_group = 40)
+head(dat)
+summary(aov(y ~ group * time + Error(id / time), data = dat))
+```
+
+::: {.answer-box}
+<input type="text" class="answer-input" placeholder="Type your answer here...">
+<button class="reveal-btn" disabled>Show answer</button>
+
+::: {.answer}
+
+
+```{r}
+#| echo: false
+tab10 <- summary(aov(y ~ group * time + Error(id / time), data = dat))[["Error: id:time"]][[1]]
+F10 <- tab10["group:time", "F value"]
+p10 <- tab10["group:time", "Pr(>F)"]
+df10 <- tab10["Residuals", "Df"]
+```
+
+The group:time row, in the "Error: id:time" section. In this one simulated study it was not significant, *F*(1, `r df10`) = `r sprintf("%.2f", F10)`, *p* = `r sub("^0", "", sprintf("%.3f", p10))`, even though a real 2.5-point difference in change was built in. This is just one random sample: power is the proportion of many such studies in which the interaction is significant.
+
+:::
+:::
+
+**Now estimate the power with 40 participants per group, using 1000 simulated studies. Then repeat with a different random seed. What power do you get each time, and why are the two answers not identical?**
+
+```{r}
+#| label: q11-power-n40-code
+#| eval: false
+set.seed(2026)
+sim_power(40)       # 1000 simulated studies with 40 per group
+
+set.seed(99)        # same again, but a different random seed
+sim_power(40)
+```
+
+::: {.answer-box}
+<input type="text" class="answer-input" placeholder="Type your answer here...">
+<button class="reveal-btn" disabled>Show answer</button>
+
+::: {.answer}
+
+```{r}
+#| echo: false
+#| cache: true
+#| dependson: "q9-sim-functions"
+set.seed(2026)
+p11a <- sim_power(40)
+p11a
+
+set.seed(99)
+p11b <- sim_power(40)
+p11b
+```
+
+We got `r sub("^0", "", sprintf("%.3f", p11a))` and `r sub("^0", "", sprintf("%.3f", p11b))`, so power is about 50%, which is far too low. The answers are not identical because each estimate is based on a finite number of random simulated studies (simulation error). With 1000 simulated studies the estimate is typically within about ±.03 of the true value; using a larger `nsim` reduces the error.
+
+:::
+:::
+
+
+**Run the first chunk below to estimate the power with 40, 60, 80 and 100 participants per group. What is the smallest of these sample sizes that gives at least 80% power? Then use the second chunk to check the simulation: in a 2 × 2 mixed design the interaction test is equivalent to an independent-samples *t*-test comparing the groups' *change* scores (post − pre). How many per group does `pwr.t.test()` suggest, and does this agree with the simulation?**
+
+```{r}
+
+set.seed(2026)
+sizes <- c(40, 60, 80, 100)
+power_by_n <- sapply(sizes, sim_power)
+data.frame(n_per_group = sizes, power = power_by_n)
+```
+
+```{r}
+
+# In a 2 x 2 mixed design the interaction test is equivalent to an
+# independent t-test comparing the two groups' CHANGE scores (post - pre),
+# so we can check the simulation
+sd_change <- 6 * sqrt(2 * (1 - 0.6))   # SD of the change scores
+d_change  <- 2.5 / sd_change           # difference in mean change / SD of change
+d_change
+res <- pwr.t.test(d = d_change, sig.level = 0.05, power = 0.80,
+                  type = "two.sample")
+res
+ceiling(res$n)
+```
+
+::: {.answer-box}
+<input type="text" class="answer-input" placeholder="Type your answer here...">
+<button class="reveal-btn" disabled>Show answer</button>
+
+::: {.answer}
+
+`r sizes[min(which(power_by_n >= 0.8))]` per group is the smallest of these sizes that gives at least 80% power (`r round(100 * power_by_n[sizes == 80])`%). With 60 per group power is only `r round(100 * power_by_n[sizes == 60])`%, and with 100 per group it is `r round(100 * power_by_n[sizes == 100])`%. The *t*-test on the change scores (*d* = `r sprintf("%.3f", d_change)`) gives *n* = `r sprintf("%.1f", res$n)`, so `r ceiling(res$n)` per group for 80% power. This agrees with the simulation, which showed 60 per group was not enough and 80 was more than enough. Simulation and formula agree, as they should; the advantage of simulation is that it also works for designs where there is no simple formula.
+
+
+:::
+:::
+
+**Now suppose the correlation between pre and post scores is only .3 rather than .6. Estimate the power with 80 participants per group in both cases. What happens, and why?**
+
+```{r}
+#| eval: false
+set.seed(2026)
+c(r_pre_post_0.6 = sim_power(80, r_pre_post = 0.6),
+  r_pre_post_0.3 = sim_power(80, r_pre_post = 0.3))
+```
+
+::: {.answer-box}
+<input type="text" class="answer-input" placeholder="Type your answer here...">
+<button class="reveal-btn" disabled>Show answer</button>
+
+::: {.answer}
+
+```{r}
+#| echo: false
+#| cache: true
+#| dependson: "q9-sim-functions"
+set.seed(2026)
+p13 <- c(r_pre_post_0.6 = sim_power(80, r_pre_post = 0.6),
+         r_pre_post_0.3 = sim_power(80, r_pre_post = 0.3))
+p13
+```
+
+Power falls from `r round(100 * p13[1])`% to `r round(100 * p13[2])`%. (The value for *r* = .6 differs a little from the `r round(100 * power_by_n[sizes == 80])`% you found previously purely because of simulation error.) The lower the correlation between the repeated measures, the less the within-subjects design cancels out stable differences between people, so the change scores are noisier. Their standard deviation is 6√(2(1 − *r*)), which is `r sprintf("%.1f", 6 * sqrt(2 * (1 - 0.6)))` when *r* = .6 but `r sprintf("%.1f", 6 * sqrt(2 * (1 - 0.3)))` when *r* = .3, so the same 2.5-point difference is harder to detect. This is why a realistic value for the correlation must come from previous research: assuming too high a correlation overestimates power.
+
+:::
+:::
+
+GPower is also capable of estimating sample size for this design, we need to calculate the effect size which is:
+f = σ_m / σ, 
+where σ_m is the SD of the interaction effects across the four cells and σ is the within-cell SD (6).
+The cell means are control 24 (pre) and 24 (post), and intervention 24 (pre) and 26.5 (post). The grand mean is 24.625.
+Each cell's interaction effect is its mean minus the row mean, minus the column mean, plus the grand mean. That gives +0.625 for control pre, −0.625 for control post, −0.625 for intervention pre and +0.625 for intervention post.
+Every cell is ±0.625, so σ_m = 0.625. This is also the group difference in change (2.5) divided by 4.
+f = 0.625 / 6 = 0.104, a small effect by Cohen's guidelines (f = .10).
+
+
+
+![GPower 2x2 Mixed ANOVA power analysis](images/GPower_2x2MixedANOVA.png){width=75%}
+
+
+We can see that the expected sample size agrees with the one we found via simulation. However, in the next section we will look at a design that GPower cannot tackle.
+
+
+## PART D. POWER FOR A MIXED MODEL, BY SIMULATION
+
+The researcher now decides to measure life satisfaction every week for six weeks (weeks 0 to 5) instead of just before and after, and to analyse the data with a mixed model with random intercepts and random slopes for participants: `y ~ week * group + (1 + week | id)`. A mixed model can use everyone's available data (including people who miss some weeks) and treats time as a continuous variable. The researcher expects the control group not to change, and the intervention group to improve by 0.5 points per week (2.5 points by week 5, as before). People are expected to differ at week 0 (random intercept SD = 4.6) and in how they change over time (random slope SD = 0.8), with a residual SD of 3.8. The effect of interest is the week × group interaction, i.e. the difference between the groups in their slopes.
+
+Run the code below (it needs the **lme4** and **lmerTest** packages loaded above). The structure is the same as in Part C: one function simulates a study, one analyses it and extracts the *p*-value for the interaction, and one repeats this `nsim` times to estimate power.
+
+
+```{r}
+#| label: q14-lmm-functions
+#| cache: true
+# Simulate ONE study: life satisfaction measured weekly (weeks 0 to 5)
+simulate_lmm_study <- function(n_per_group,
+                               slope_diff = 0.5,  # extra weekly gain (treated)
+                               sd_int     = 4.6,  # SD of random intercepts
+                               sd_slope   = 0.8,  # SD of random slopes
+                               sd_resid   = 3.8,  # SD of the residuals
+                               n_weeks    = 6,
+                               p_dropout  = 0,    # proportion who drop out
+                               complete_cases = FALSE) {  # TRUE = only people
+                                                          # with every week
+  n_total <- 2 * n_per_group
+  id_num  <- rep(1:n_total, each = n_weeks)
+  dat <- data.frame(
+    id    = factor(id_num),
+    week  = rep(0:(n_weeks - 1), times = n_total),
+    group = factor(rep(c("control", "intervention"),
+                       each = n_per_group * n_weeks)))
+  u0 <- rnorm(n_total, 0, sd_int)      # each person's random intercept
+  u1 <- rnorm(n_total, 0, sd_slope)    # each person's random slope
+  slope <- slope_diff * (dat$group == "intervention") + u1[id_num]
+  dat$y <- 24 + u0[id_num] + slope * dat$week + rnorm(nrow(dat), 0, sd_resid)
+
+  if (p_dropout > 0) {
+    drops   <- rbinom(n_total, 1, p_dropout)       # 1 = this person drops out
+    last_wk <- sample(1:(n_weeks - 2), n_total, replace = TRUE)  # last week seen
+    gone    <- drops[id_num] == 1 & dat$week > last_wk[id_num]   # missing rows
+    dat     <- dat[!gone, ]
+    if (complete_cases) {
+      dat <- dat[drops[as.integer(as.character(dat$id))] == 0, ]
+    }
+  }
+  dat
+}
+
+# Mixed model on one simulated study; returns the p-value for the
+# week x group interaction
+p_lmm <- function(...) {
+  dat <- simulate_lmm_study(...)
+  fit <- suppressWarnings(suppressMessages(
+    lmer(y ~ week * group + (1 + week | id), data = dat)))
+  summary(fit)$coefficients["week:groupintervention", "Pr(>|t|)"]
+}
+
+sim_power_lmm <- function(n_per_group, nsim = 500, ...) {
+  p <- sapply(1:nsim, function(i) p_lmm(n_per_group = n_per_group, ...))
+  mean(p < 0.05)
+}
+```
+
+
+**Run the code below to simulate and analyse a single study with 60 participants per group, and look at the output. (a) Which row of the fixed effects tests the effect of interest, and what does its estimate mean? (b) How do the estimated random-effect standard deviations compare with the values used in the simulation?**
+
+```{r}
+#| label: q14-one-study-code
+set.seed(1)
+dat_lmm <- simulate_lmm_study(n_per_group = 60)
+head(dat_lmm, 8)
+fit <- lmer(y ~ week * group + (1 + week | id), data = dat_lmm)
+summary(fit)
+```
+
+
+::: {.answer-box}
+<input type="text" class="answer-input" placeholder="Type your answer here...">
+<button class="reveal-btn" disabled>Show answer</button>
+
+::: {.answer}
+
+```{r}
+#| echo: false
+cf14 <- summary(fit)$coefficients["week:groupintervention", ]
+vc14 <- as.data.frame(VarCorr(fit))
+sd_int14   <- vc14$sdcor[vc14$grp == "id" & vc14$var1 == "(Intercept)" & is.na(vc14$var2)]
+sd_slope14 <- vc14$sdcor[vc14$grp == "id" & vc14$var1 == "week" & is.na(vc14$var2)]
+sd_res14   <- vc14$sdcor[vc14$grp == "Residual"]
+```
+
+(a) The `week:groupintervention` row. Its estimate (`r sprintf("%.2f", cf14["Estimate"])`) is how much steeper the intervention group's slope is than the control group's: about `r sprintf("%.2f", cf14["Estimate"])` extra points of life satisfaction per week (we simulated 0.5). It is significant, *t*(`r round(cf14["df"])`) = `r sprintf("%.2f", cf14["t value"])`, *p* = `r sub("^0", "", sprintf("%.3f", cf14["Pr(>|t|)"]))`.
+
+(b) The estimated SDs are close to, but not the same as, the simulated values: random intercepts `r sprintf("%.2f", sd_int14)` (simulated 4.6), random slopes `r sprintf("%.2f", sd_slope14)` (simulated 0.8) and residuals `r sprintf("%.2f", sd_res14)` (simulated 3.8). They differ because this is only one random sample of 120 people.
+
+:::
+:::
+
+
+**Run the code below to estimate the power with 40, 80, 100 and 120 participants per group (500 simulated studies for each size; this takes a couple of minutes). What is the smallest of these sample sizes that gives at least 80% power?**
+
+```{r}
+#| label: q15-lmm-power-code
+set.seed(2026)
+sizes_lmm <- c(40, 80, 100, 120)
+power_lmm <- sapply(sizes_lmm, sim_power_lmm)   # 500 simulated studies each
+data.frame(n_per_group = sizes_lmm, power = power_lmm)
+```
+
+::: {.answer-box}
+<input type="text" class="answer-input" placeholder="Type your answer here...">
+<button class="reveal-btn" disabled>Show answer</button>
+
+::: {.answer}
+
+
+`r sizes_lmm[min(which(power_lmm >= 0.8))]` per group is the smallest of these that gives at least 80% power (`r round(100 * power_lmm[sizes_lmm == 100])`%). With 80 per group power is `r round(100 * power_lmm[sizes_lmm == 80])`%, so the sample size needed for exactly 80% lies somewhere between 80 and 100 per group (we would need to simulate sizes in between to be more precise). With 40 per group power is only `r round(100 * power_lmm[sizes_lmm == 40])`%, and with 120 it is `r round(100 * power_lmm[sizes_lmm == 120])`%.
+
+:::
+:::
+
+
+**In real studies some participants drop out. The code below estimates the power with 100 participants per group in three situations: no dropout; 30% of participants dropping out at a random point between weeks 1 and 4, with all available data analysed; and the same dropout, but analysing only the participants who have all six weeks (as a mixed ANOVA would have to). What do you find, and what does it show about mixed models?**
+
+```{r}
+#| label: q16-dropout-code
+
+set.seed(2026)
+p16 <- c(no_dropout            = sim_power_lmm(100),
+  dropout_all_data      = sim_power_lmm(100, p_dropout = 0.3),
+  dropout_complete_only = sim_power_lmm(100, p_dropout = 0.3,
+                                        complete_cases = TRUE))
+p16
+```
+
+
+::: {.answer-box}
+<input type="text" class="answer-input" placeholder="Type your answer here...">
+<button class="reveal-btn" disabled>Show answer</button>
+
+::: {.answer}
+
+
+Power is `r round(100 * p16["no_dropout"])`% with no dropout. With 30% dropout it falls to `r round(100 * p16["dropout_all_data"])`% when all available data are analysed, but to only `r round(100 * p16["dropout_complete_only"])`% when only complete cases are analysed. Dropout always reduces power, but a mixed model loses much less because people who drop out still contribute the weeks they did complete, whereas an analysis that needs complete data (like a mixed ANOVA) discards those people entirely. We should still recruit extra participants to allow for dropout. (The no-dropout value differs slightly from the previous question because of simulation error.)
+
+:::
+:::
+
+**Write a short paragraph, as you would for an ethics application or pre-registration, to justify the sample size for the mixed-model study. (You may want to use the code below to check a plan of 120 participants per group with 30% dropout first.)**
+
+```{r}
+#| label: q17-plan-code
+
+set.seed(2026)
+sim_power_lmm(120, p_dropout = 0.3)    # 120 per group, with 30% dropout
+```
+
+::: {.answer-box}
+<input type="text" class="answer-input" placeholder="Type your answer here...">
+<button class="reveal-btn" disabled>Show answer</button>
+
+::: {.answer}
+
+We estimated the required sample size by simulation in R, using 500 simulated datasets for each sample size. Life satisfaction was simulated weekly for six weeks (weeks 0–5) for an intervention group and a control group. We assumed no change in the control group and an improvement of 0.5 points per week in the intervention group (2.5 points by week 5), random intercept and slope SDs of 4.6 and 0.8, and a residual SD of 3.8. The effect of interest, the week × group interaction, was tested in a linear mixed model with random intercepts and slopes for participants (alpha = .05, two-tailed). With 100 participants per group, power was about 83% with complete data, and it fell to about 76% when 30% of participants dropped out (all available data analysed). We will therefore recruit 120 participants per group, which gave power of 91% with complete data and 83% with 30% dropout.
+
+:::
+:::
+
+
+Simulation like this is a very powerful technique that can be used for multiple purposes, including power analysis for studies with non-standard outcome measures such as medians. You can also use it to check for how robust statistical methods are to aspects of the data such as deviations from normality. We will cover some of these in more detail in AQM next term.
